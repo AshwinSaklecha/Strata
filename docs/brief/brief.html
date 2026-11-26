@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Strata project brief</title>
+<style>
+  @font-face { font-family: Mukta; font-weight: 400; src: url("../../dashboard/node_modules/@fontsource/mukta/files/mukta-latin-400-normal.woff2"); }
+  @font-face { font-family: Mukta; font-weight: 700; src: url("../../dashboard/node_modules/@fontsource/mukta/files/mukta-latin-700-normal.woff2"); }
+  @font-face { font-family: JBMono; font-weight: 400; src: url("../../dashboard/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2"); }
+  @page { size: A4; margin: 11mm 12mm; }
+  :root { --ink: #141c3c; --ink2: #4a5578; --rule: #cdd3e3; --teal: #1f8a8a; --saffron: #c77f1f; --wash: #f2f4fa; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 8.6pt/1.36 Mukta, "Helvetica Neue", sans-serif; color: var(--ink); }
+  .page { height: 274mm; overflow: hidden; break-after: page; display: flex; flex-direction: column; gap: 2.2mm; }
+  .page:last-child { break-after: auto; }
+  h1 { font-size: 17pt; line-height: 1.05; margin: 0; letter-spacing: -0.01em; }
+  .sub { color: var(--ink2); margin: 0.6mm 0 0; font-size: 8.8pt; }
+  h2 { font-size: 10.2pt; margin: 0 0 0.8mm; }
+  p { margin: 0 0 1.2mm; }
+  .num, td.n { font-family: JBMono, ui-monospace, monospace; font-size: 7.8pt; }
+  .usp { background: var(--wash); border-left: 3px solid var(--teal); padding: 2mm 3mm; font-size: 9pt; }
+  .usp b { color: var(--ink); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 5mm; }
+  ul { margin: 0 0 1.2mm; padding-left: 4mm; }
+  li { margin-bottom: 0.5mm; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.1pt; }
+  th, td { padding: 0.7mm 1.5mm; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  th { color: var(--ink2); font-weight: 700; }
+  td.win { font-weight: 700; color: var(--teal); }
+  figure { margin: 0; }
+  figure img { width: 100%; display: block; border-radius: 1.5mm; }
+  figcaption { color: var(--ink2); font-size: 7.9pt; margin-top: 0.8mm; }
+  .diagram { width: 100%; height: auto; }
+  .row2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 4mm; align-items: start; }
+  .small { font-size: 7.9pt; color: var(--ink2); }
+  .foot { margin-top: auto; font-size: 7.6pt; color: var(--ink2); border-top: 1px solid var(--rule); padding-top: 1.2mm; }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <header>
+    <h1>Strata: a causal, differentiable digital twin of India's monsoon</h1>
+    <p class="sub">Yugaantar DevForge, Track 2 (Multiverse of Monsoon). Code, weights and dashboard: github.com/AshwinSaklecha/Strata</p>
+  </header>
+
+  <div class="usp">
+    <b>Skilful:</b> a 1.25 M-parameter neural core beats the better of persistence and climatology on unseen 2020–21 extremes
+    (RMSE skill <span class="num">0.175</span>, heavy-rain CSI skill <span class="num">0.110</span>; projected <span class="num">68.8/70</span>
+    automatic points on the organiser's own scoring code, against <span class="num">38.2</span> for a tuned statistical model).
+    <b>Causal by construction:</b> information can travel at most 16 cells per day, so shocks start local and spread at physical speed.
+    <b>Differentiable:</b> one backward pass shows where an outcome is decided, and an optimiser designs the smallest shock that changes it.
+  </div>
+
+  <svg class="diagram" viewBox="0 0 640 128" role="img" aria-label="Strata-Core: inputs, bounded U-Net, three heads, autoregressive daily loop">
+    <style>.b{fill:#f2f4fa;stroke:#9aa6c4;stroke-width:1}.t{font:700 11px Mukta,sans-serif;fill:#141c3c}.s{font:9.4px Mukta,sans-serif;fill:#4a5578}.a{stroke:#4a5578;stroke-width:1.3;fill:none;marker-end:url(#m)}</style>
+    <defs><marker id="m" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#4a5578"/></marker></defs>
+    <rect class="b" x="2" y="2" width="226" height="104" rx="5"/>
+    <text class="t" x="12" y="20">Inputs: 73 channels on 32 × 36 cells</text>
+    <text class="s" x="12" y="37">last 3 days of all 6 variables; climatology for day t+1</text>
+    <text class="s" x="12" y="53">semi-Lagrangian advection (learned steering scale)</text>
+    <text class="s" x="12" y="69">moisture-flux convergence in mm/day</text>
+    <text class="s" x="12" y="85">vorticity, divergence, pressure gradient</text>
+    <text class="s" x="12" y="101">land-sea, orography, per-cell embedding</text>
+    <path class="a" d="M230 54 H254"/>
+    <rect class="b" x="256" y="14" width="168" height="80" rx="5"/>
+    <text class="t" x="266" y="32">Bounded U-Net (1.25 M)</text>
+    <text class="s" x="266" y="49">ConvNeXt blocks, one downsample</text>
+    <text class="s" x="266" y="65">FiLM day-of-year, per-pixel norms</text>
+    <text class="s" x="266" y="81">reach ≤ 16 cells per step</text>
+    <path class="a" d="M426 54 H450"/>
+    <rect class="b" x="452" y="2" width="186" height="104" rx="5"/>
+    <text class="t" x="462" y="20">Heads</text>
+    <text class="s" x="462" y="37">Δ t2m, u10, v10, msl, tcwv (residual)</text>
+    <text class="s" x="462" y="53">rain: absolute softplus, never &lt; 0</text>
+    <text class="s" x="462" y="69">P(rain &gt; 10 mm/day) for calibration</text>
+    <text class="s" x="462" y="85">soft clip at 8σ inside the step</text>
+    <text class="s" x="462" y="101">then calibration and safety net</text>
+    <path class="a" d="M545 108 V122 H115 V110"/>
+    <text class="s" x="190" y="120">the next day feeds back in: 10 days in 58 ms on 4 CPU threads</text>
+  </svg>
+
+  <div class="cols">
+    <div>
+      <h2>Model: Strata-Core</h2>
+
+      <p>Strata-Core steps one day at a time from the last three days (diagram above). Physics features give the network the right inductive bias
+      (where moisture goes and converges) while leaving it free to correct them. Every layer is spatially local, so the per-step
+      receptive field is fixed by design (16 cells, Jacobian-tested); there is no spectral or global attention mixing.</p>
+
+      <h2>Training</h2>
+      <p>Train 2005–2018, validate 2019, test 2020–21; the shipped model is refit on 2005–2021 with the frozen recipe.
+      The loss weights each variable and lead by <span class="num">1/min(MSE<sub>persistence</sub>, MSE<sub>climatology</sub>)</span>,
+      so every variable counts the way the grader counts it. 20 one-step epochs, then a rollout curriculum K = 2 → 4 → 6 → 10
+      with backpropagation through time (gradient checkpointing), input noise, oversampled extremes and EMA; 62 min on a laptop GPU.</p>
+
+      <h2>How we prevent drift and blur</h2>
+      <ul>
+        <li><b>Drift:</b> residual dynamics on a climatology anchor pull long leads toward the seasonal attractor; rollout training to
+          10 days teaches the model its own errors (day-8 validation skill rose from <span class="num">−0.052</span> to <span class="num">+0.029</span>);
+          soft clipping inside the step and a hard safety net after it.</li>
+        <li><b>Blur:</b> rain has its own absolute head rather than a residual one; a CSI-aware calibration uses the heavy-rain
+          probability to push confident cells over 10 mm/day (validation CSI skill <span class="num">0.080 → 0.105</span>, RMSE unchanged);
+          day-8 spatial variance keeps <span class="num">78–101%</span> of reality on random windows.</li>
+        <li><b>Stable branches:</b> the twin also runs the unshocked base and soft-limits each branch response at 4σ
+          (<span class="num">base + 4σ·tanh(Δ/4σ)</span>): near-identity below 1σ, never exploding (all 20 official-shock tests stable; 5 failed without it).</li>
+      </ul>
+    </div>
+
+    <div>
+      <h2>Held-out results (unseen 2020–21, organiser's scoring code)</h2>
+      <table>
+        <tr><th>Part</th><th>Tuned statistical model</th><th>Strata-Core</th></tr>
+        <tr><td>RMSE skill, pooled over leads</td><td class="n">0.059 (14.8/30)</td><td class="n win">0.175 (30/30)</td></tr>
+        <tr><td>RMSE skill, averaged per lead</td><td class="n">−0.036 (0/30)</td><td class="n win">0.103 (25.7/30)</td></tr>
+        <tr><td>Heavy-rain CSI skill</td><td class="n">0.016 (2.5/15)</td><td class="n win">0.110 (15/15)</td></tr>
+        <tr><td>Anti-blur</td><td class="n">9.8/10</td><td class="n win">9.9/10</td></tr>
+        <tr><td>Causality, 2 shocks × 10 windows</td><td class="n">11.25/15</td><td class="n win">13.88/15</td></tr>
+        <tr><td><b>Projected automatic points</b></td><td class="n">38.2 / 70</td><td class="n win">68.8 / 70</td></tr>
+      </table>
+      <p class="small">Ten data-driven windows (monsoon onset, extreme rain, heatwave, cyclone, western disturbance; found by criteria, never
+      by typed dates), both official shocks plus the null shock on each. Skill is against the better reference chosen with hindsight per window.
+      On 100 random windows: pooled skill 0.145, per-lead 0.110, CSI skill 0.116. Beats persistence at day 4 on every event window. Scores are for the development model (trained 2005–2018, so 2020–21 is unseen); the shipped model reuses the same recipe on 2005–2021.</p>
+
+      <h2>Failure modes and limits</h2>
+      <ul>
+        <li><b>No upper air:</b> 10 m wind stands in for the steering flow; the learned steering scale only partly compensates.</li>
+        <li><b>Regional box:</b> inflow from outside the domain is unknowable; the adjoint shows strong sensitivity at the western edge,
+          where monsoon air enters.</li>
+        <li><b>Daily means at 1°:</b> cyclone cores and convective peaks are under-resolved and biased low.</li>
+        <li><b>Climate shift:</b> 2023–24 is warmer than the training climatology; persistence of the current anomaly carries part of it.</li>
+        <li><b>Causality misses:</b> in heavy monsoon rain, a warm Bay of Bengal spreads rain fast (1 of 20 tests not local on day 1),
+          and some responses fade before day 8 instead of spreading (4 of 20).</li>
+        <li><b>Big shocks:</b> responses beyond about 2σ are compressed by the safety net and should be read qualitatively; the
+          dashboard says when it engaged.</li>
+        <li><b>Uncertainty:</b> the ensemble samples initial-state uncertainty only (B-matrix of 1-day errors) and is under-dispersive
+          (day-4 spread/error 0.43).</li>
+      </ul>
+
+      <h2>Integrity</h2>
+      <p>Offline inference with no weather APIs, no dates or lookup tables, no archives (a 13-coefficient harmonic climatology is the only
+      climate data shipped). Never trained on post-2021 data. Repo scan 15/15; 253 automated tests; fallback chain neural → statistical twin.</p>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <h2>Multiverse Studio: the twin, live</h2>
+  <figure>
+    <img src="img/multiverse.png" alt="Multiverse Studio on Cyclone Amphan: Timeline Prime, a warm-Bay-of-Bengal branch and their difference with light-cone rings">
+    <figcaption>Cyclone Amphan on its landfall day (20 May 2020). Left: Timeline Prime with wind particles. Middle: the branch after the grader's
+    warm-Bay-of-Bengal shock (dashed box). Right: the difference, with the response front (white ring) far inside the grader's own speed limit.
+    Below: the grader's causality checks computed live on this branch (7.5/7.5), Impact Lens deltas, and a probe at Kolkata with the
+    16-member ensemble range and an 88% chance of heavy rain (observed: 75.7 mm/day).</figcaption>
+  </figure>
+
+  <div class="row2">
+    <figure>
+      <img src="img/adjoint.png" alt="Adjoint lab: target near Mumbai, sensitivity map, influence cone and a designed shock">
+      <figcaption>Adjoint lab. Asked how to double day-5 rain near Mumbai (15.4 → 30.9 mm/day), the twin finds the smallest smooth
+      upstream moistening that does it: a <b>0.29σ</b> change, 4 optimiser steps, 2 s. The cone shows the influence arriving from the Arabian Sea.</figcaption>
+    </figure>
+    <div>
+      <h2>Impact Lens: what a universe means for people</h2>
+      <p>Every universe is translated into four indicators, diffed against Timeline Prime so shared model biases cancel:</p>
+      <ul>
+        <li><b>Heat health:</b> people-days of dangerous heat (anomaly ≥ 4.5 K with ≥ 32 °C, or a wet-bulb proxy ≥ 28 °C).</li>
+        <li><b>Kharif water stress:</b> rain against Hargreaves evaporative demand, weighted by kharif area per state.</li>
+        <li><b>Wind power:</b> 100 m hub speed, a generic turbine curve and sub-daily variability, at seven installed wind clusters.</li>
+        <li><b>Flood risk:</b> IMD rain categories and 3-day accumulation amplified by terrain slope, per river basin.</li>
+      </ul>
+      <p><b>Example</b> (June 2019 heatwave, warm Bay of Bengal): <span class="num">+16.6 M</span> people-days of heat stress (+7%);
+      kharif water stress <span class="num">+13.8</span> points in Chhattisgarh &amp; Jharkhand and <span class="num">+8.2</span> in Madhya Pradesh,
+      with 10–12% less rain. In the August 2019 extreme-rain case the same shock raises the peak 3-day rain by
+      <span class="num">33 mm</span>, most in the Mahanadi basin.</p>
+      <p class="small">Coarse 1° geography with rounded public figures: relative risk between universes, not official statistics.</p>
+
+      <h2>Judges can try it</h2>
+      <p>Pick any of 25 historical scenarios, click a preset or paint a shock on the map, and the branch, certificate and impacts
+      update in about a third of a second. Hindcast mode compares forecast, truth, persistence and climatology lead by lead; Story mode
+      (press S) walks through the five-minute demo with live numbers.</p>
+    </div>
+  </div>
+
+  <p class="foot">Run it: <span class="num">python serve.py --port 8000</span> (contract plus the /v1 engine API, offline, CPU only), then
+  <span class="num">cd dashboard &amp;&amp; npm install &amp;&amp; npm run dev</span>. Training and evaluation: <span class="num">scripts/train.py</span>,
+  <span class="num">scripts/evaluate.py</span>. Design notes and decisions: ARCHITECTURE.md, docs/.</p>
+</section>
+
+</body>
+</html>

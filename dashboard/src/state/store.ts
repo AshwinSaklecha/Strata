@@ -5,7 +5,7 @@ import {
   type ScenarioIndex, type ShockSpec, type Target,
 } from "../api/client";
 import type { Tensor } from "../lib/codec";
-import { CELLS, CH, NLAT, NLON, type Channel, type View, LAT0, LON0 } from "../lib/grid";
+import { CELLS, CH, NLAT, NLON, cellOf, type Channel, type View, LAT0, LON0 } from "../lib/grid";
 
 export type Mode = "multiverse" | "adjoint" | "hindcast";
 
@@ -125,6 +125,8 @@ export const useStudio = create<State>((set, get) => ({
       if (q.get("tday")) set({ adjDay: Math.max(1, Math.min(10, Number(q.get("tday")))) });
       await get().selectScenario(first.id);
       if (q.get("day")) get().setDay(Number(q.get("day")) - 1);
+      const pr = q.get("probe")?.split(",").map(Number);
+      if (pr && pr.length === 2 && pr.every(Number.isFinite)) set({ probe: cellOf(pr[0], pr[1]) });
       const tgt = q.get("target")?.split(",").map(Number);
       if (tgt && tgt.length === 2 && tgt.every(Number.isFinite)) {
         await get().pickTarget(tgt[0], tgt[1]);
