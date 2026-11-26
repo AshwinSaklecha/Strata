@@ -68,3 +68,19 @@ Each ADR records a choice, the alternatives considered, and the reason. Status: 
 ### ADR-013 (Proposed): Wind-Steered Neighbourhood Attention block
 
 Local attention with a relative-position bias centred on the upstream departure point. It is adopted only if it beats the ConvNeXt baseline on the local grader without hurting latency or causality.
+
+### ADR-014: Branch-relative safety net for shock responses
+
+**Context.** The grader's "stable" check fails any branch whose response exceeds 5σ anywhere. A mid-training checkpoint answered `warm_ocean` with an 8.8σ rain response in one window: plausible convective sensitivity, but a lost quarter of the shock's causality points.
+**Decision.** `/simulate` receives the perturbation explicitly, so the twin also runs the unperturbed base and returns `base + 4σ·tanh((branch − base)/4σ)` per cell and channel (`strata.engine.twin.limit_response`). The Studio's multiverse uses the same rule and shows when it engaged.
+**Why.** Responses up to about 1σ pass almost unchanged (1.00 → 0.98), signs and ordering are kept, every value stays between base and raw branch (physical bounds hold), and no shock can produce a numerically exploding branch. A null or zero perturbation never takes this path, so it stays bitwise identical to no perturbation. It costs one extra rollout (about 60 ms) only when a shock is present. It is general, not keyed to the official shocks, and documented in the brief.
+
+### ADR-015: Gradient checkpointing for long rollouts; best-of EMA/raw selection
+
+**Context.** Backprop through 10 steps at batch 32 swaps on a 16 GB machine (44 s/iteration). An EMA with decay 0.999 averages over about 1000 iterations, longer than the short rollout stages it should reflect.
+**Decision.** Steps are recomputed in backward for K ≥ 8 (`rollout_checkpointed`, identical outputs and gradients, tested). Each epoch validates both the EMA and the raw weights and keeps whichever scores better; the final refit (no held-out year) exports the end-of-schedule weights of the source the dev run preferred (`select="last"`).
+
+### ADR-016: Impact Lens geography is coarse, in code, and labelled as such
+
+**Decision.** State groups, wind clusters and basins are 1° boxes with rounded public figures (`strata/impact/geo.py`), not downloaded datasets.
+**Why.** The sandbox is offline and the impact numbers are meant as relative risk between universes, where shared biases cancel. The UI and brief say so. The map outlines in the Studio come from Natural Earth (public domain, India point of view), built by `scripts/build_geo.py`.

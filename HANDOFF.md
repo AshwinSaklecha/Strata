@@ -1,6 +1,6 @@
 # HANDOFF: start here (context for a new Claude session)
 
-This file carries everything the previous session knew that is **not** obvious from the code. Read it fully, then `CLAUDE.md` (rules), `ARCHITECTURE.md` (design), and `TODO.md` (plan and status). Last updated mid-Phase 2: all Phase 2 code is done and tested; the first full training run was stopped early when we switched machines, so the model must be retrained (about 30 min) before evaluation and export.
+This file carries everything the previous sessions knew that is **not** obvious from the code. Read it fully, then `CLAUDE.md` (rules), `ARCHITECTURE.md` (design), and `TODO.md` (plan and status). Last updated in the second session: the neural dev model is shipped (Gate G1 passed, scan 15/15), the engine API, Impact Lens, Adjoint Lab, ensemble and Multiverse Studio are built, and the final 2005–2021 refit was training.
 
 ---
 
@@ -10,29 +10,17 @@ This file carries everything the previous session knew that is **not** obvious f
 
 GitHub: `https://github.com/AshwinSaklecha/Strata` (branch `main`). Collaborators include `Vikramaditya144`.
 
-## 2. Status
+## 2. Status (updated after the second session)
 
-* **Phase 0 (Foundation): DONE.** Docs, the contract server, the statistical fallback twin, compliance tests. The kit's schema validator reports "all checks passed" against our server, at about 0.02 s per call.
-* **Phase 1 (data and evaluation harness): DONE.**
-  * Pieces: `strata/data/{dataset,events,regions,train_stats}.py`, `strata/eval/grader.py`, `scripts/evaluate.py`.
-  * Tests: 154 fast tests (1 skipped), 2 e2e and 3 real-data `eval` tests pass.
-  * Baseline projection for the statistical twin on hidden-suite-like windows: **38.2/70** auto points under the pooled reading, 23.5/70 per-lead. Breakdown in `TODO.md` (Gate G-P1) and `docs/SCORING.md` §5.1.
-* **Phase 2 (Strata-Core neural model): CODE DONE, TRAINING NOT FINISHED.**
-  * Done and tested:
-    * `strata/physics/ops.py`: sphere operators plus semi-Lagrangian advection;
-    * `strata/model/{blocks,core}.py`: the network, `receptive_field()`, Jacobian test;
-    * `strata/train/{losses,trainer}.py`: metric-aligned loss, Stage A plus rollout curriculum, EMA, best-checkpoint saving, export;
-    * `strata/engine/neural.py`: loader; `load_twin` picks it up automatically;
-    * `scripts/train.py` (with `--bench`), `configs/core_v1.json`, `scripts/make_model_card.py`.
-  * Tests: 177 fast tests pass, and 4 are skipped until shipped weights exist (`tests/test_shipped_model.py` and the full 15/15 scan). 2 e2e tests pass.
-  * Measured: **1.25M params**, 10 steps in **58 ms** on 4 CPU threads (85 ms on 1). The latency budget is 5 s, so there is room to grow the model in Phase 3.
-  * **The first dev training run (train 2005–2018, val 2019) was stopped early, after Stage A plus the K=2 stage, to switch machines.** No weights were saved: the trainer only exported at the end. It now saves `runs/<name>/checkpoint/` every time validation improves. Its per-epoch log is in `runs/keep/core_v1_partial_log.jsonl`.
-  * What that run showed (validation skill vs min(persistence, harmonic climatology), leads 1/4/8):
-    * Stage A, 20 epochs: pooled skill climbed 0.03 → **0.162**, with day 1 at **0.35** and day 4 at 0.10. Day 8 slipped slightly below zero (−0.05) as one-step training continued.
-    * K=2 rollout stage: pooled skill **0.163** (best), day 1 0.358, day 4 0.103, day 8 −0.049.
-    * For comparison, the statistical baseline is about 0.065 pooled on the test suite.
-    * The K = 4/6/10 rollout stages, which target day 8, never ran.
-* `/health` still reports `model_name: "strata-statistical-v1"` because no neural weights are shipped yet. The fallback twin is valid and clears the hard gate.
+* **Phases 0–1: DONE.** Contract server, statistical fallback twin, local grader replica, event finder.
+* **Phase 2: DONE.** Dev model `strata-core-core_v1` (1.25M params, trained 2005–2018, 30 epochs, 62 min on an Apple M5 / MPS) is **shipped in `artifacts/`** with `calibration.json` and `bmatrix.npz`.
+  * Best validation (2019) pooled skill **0.203** (day 1 0.350, day 4 0.129, day 8 +0.029). Log: `runs/keep/core_v1_log.jsonl`.
+  * **Gate G1 on unseen 2020–21 (kit scoring): 68.8/70 pooled, 64.5/70 per-lead** (baseline 38.2 / 23.5): RMSE 30/30 pooled (0.175) and 25.7/30 per-lead (0.103), CSI 15/15 (0.110), blur 9.9/10, causality 13.88/15, hard gate passes on every window. Report: `runs/keep/core_v1_eval/grader_report.json`, table in `TODO.md`.
+  * Kit repo scan **15/15, zero flags**. 253 fast tests (0 skipped), e2e 2/2, eval 3/3. `/simulate` over HTTP 136 ms (shocked 300–470 ms).
+* **Phase 3: mostly done.** CSI-aware rain calibration (`strata/engine/calibration.py`, `scripts/calibrate.py`), branch-relative 4σ safety net (ADR-014). **Final refit on 2005–2021 was training** at the end of this session (`configs/core_v1_refit.json`, log `runs/core_v1_refit.out`, export `runs/core_v1_refit/export/`). **Ablations deferred by team decision** (see TODO).
+* **Phase 4: P1 done, P2 partly.** `/v1/meta|climatology|simulate|multiverse|impact|ensemble|sensitivity|inverse` (`strata/api/v1.py`), Impact Lens (`strata/impact/`), Adjoint Lab (`strata/engine/adjoint.py`), Strata-Ens (`strata/engine/ensemble.py`). Left: balanced/vortex shocks, blur-o-meter, 4D-Var-lite.
+* **Phase 5: P1 and most P2 done.** Multiverse Studio in `dashboard/` (Vite + React + TS + Zustand, Canvas2D): Multiverse, Adjoint lab, Hindcast, Story mode, wind particles, ensemble band. See README "Multiverse Studio".
+* **Phase 6: not started** (brief PDF, clean-machine offline gate G4, demo rehearsal, freeze).
 
 ## 3. Setting up the new machine
 
@@ -107,40 +95,16 @@ Full detail is in `docs/SCORING.md`.
   * stretch: bilingual (EN/HI) template bulletins.
 * Priority order: **qualify, then score, then wow**. P0/P1/P2/P3 labels are in `TODO.md`.
 
-## 8. What to do next (concrete): finish Phase 2
+## 8. What to do next
 
-On the new machine, after setup (§3, including copying `data/india_climate_train.nc`):
-
-1. **Rebuild dev artifacts** (gitignored, about 5 s):
-   `.venv/bin/python scripts/build_artifacts.py --last-year 2018 --out runs/dev_artifacts`
-2. **Check speed on this hardware**:
-   `.venv/bin/python scripts/train.py --config configs/core_v1.json --bench 10`
-   * Device is chosen automatically (CUDA, then MPS, then CPU).
-   * The old M4 Pro (MPS) took 0.4 min/epoch at K=1 and 3.9 min/epoch at K=10, about 30 min for the full schedule. A CUDA GPU should be faster.
-   * If it is too slow, cut `stage_a_epochs` or the `stage_b` epochs in the config, or pass `--max-minutes`.
-3. **Train the dev model** in the background:
-   `.venv/bin/python scripts/train.py --config configs/core_v1.json > runs/core_v1.out 2>&1`
-   * Watch `runs/core_v1/log.jsonl` (one JSON line per epoch: `ss_pooled`, `ss_d1/d4/d8`).
-   * The best weights land in `runs/core_v1/checkpoint/` as training goes, and in `runs/core_v1/export/` at the end. The export is a complete artifacts dir, including the statistical-twin files from `runs/dev_artifacts`.
-   * Watch day-8 skill during the K=4/6/10 stages. If it stays below zero, Phase 3 levers are: more rollout epochs, larger weight on long leads, a bigger model (latency allows it).
-4. **Gate G1 on the local replica**:
-   `.venv/bin/python scripts/evaluate.py --artifacts runs/core_v1/export --name core_v1_eval`
-   * Compare with the baseline (`runs/keep/baseline/grader_report.json`: 38.2/70 pooled, 23.5 per-lead).
-   * G1 needs, on every window: valid output, beats persistence at day 4, null shock identical, and a non-zero localised response to both shocks.
-   * Also check that "propagates" now passes (the baseline fails it) and the rain blur ratio (baseline 0.34).
-5. **Export to the shipped artifacts**:
-   * Copy `runs/core_v1/export/core.pt` and `core.json` into `artifacts/`. Keep the other `artifacts/` files: they are the 2005–2021 statistical fallback.
-   * `python scripts/make_model_card.py --export artifacts --report runs/core_v1_eval/grader_report.json`
-   * Copy the report to `runs/keep/core_v1_eval/`.
-   * Then `pytest` (the shipped-model tests and the full **15/15 scan** test unskip), `pytest -m e2e` (the kit validator against the neural server), and `pytest -m eval`.
-6. Update `TODO.md` (Phase 2 remaining boxes and Gate G1 numbers), this file, and `docs/SCORING.md` with the neural results. Then commit and push.
-
-**Then Phase 3** (score maximisation, see `TODO.md`):
-* ablations;
-* receptive-field sweep against causality;
-* CSI-aware rain calibration (`last_p_heavy` is already exposed by `NeuralCore`);
-* rain blur;
-* final refit on 2005–2021.
+1. **Finish the refit** (if `runs/core_v1_refit/export/core.pt` exists, it finished; otherwise re-run
+   `.venv/bin/python scripts/train.py --config configs/core_v1_refit.json > runs/core_v1_refit.out 2>&1`, about 75 min).
+2. For the refit export: copy the **dev-tuned** `calibration.json` (tuned out-of-sample on 2019; tuning on 2019–21 would be in-sample for the refit), then
+   `scripts/fit_ensemble.py --artifacts runs/core_v1_refit/export --eof-years 2005 2021 --val-years 2019 2021` (γ capped at 3),
+   and `scripts/evaluate.py --artifacts runs/core_v1_refit/export --name core_v1_refit_eval` (2020–21 is now in-sample: a sanity check only, the honest held-out numbers are the dev model's G1).
+3. Copy `core.pt`, `core.json`, `calibration.json`, `bmatrix.npz` into `artifacts/`, re-run `make_model_card.py`, `pytest`, `-m e2e`, `-m eval`. Commit.
+4. Phase 6: 2-page brief (numbers from the G1 report, figures from the Studio via headless Chrome, see §11), clean-machine offline test (fresh venv with only the sandbox libraries, `serve.py`, kit validator, scan), freeze.
+5. Optional: Phase 4/5 polish (vortex preset, rain variance restoration for the 0.39 blur ratio), ablations (short-schedule plan in TODO).
 
 ## 9. Open questions to ask the user
 
@@ -165,3 +129,10 @@ On the new machine, after setup (§3, including copying `data/india_climate_trai
 * The `/simulate` hot path deliberately avoids Pydantic and `jsonable_encoder` (too slow on 69k floats). Responses are `json.dumps(..., allow_nan=False)` with 4-decimal rounding.
 * `doy_sincos` is for the **last input day**. Forecast step k uses angle `θ0 + 2πk/365` (`strata/core/calendar.py`).
 * Fitted statistical-twin retention r[k] for leads 1/4/8 (t2m, tp, u10, v10, msl, tcwv): `[0.84 0.62 0.79 0.73 0.76 0.85]`, `[0.40 0.09 0.26 0.14 0.23 0.33]`, `[0.23 0.01 0.07 0.04 0.07 0.12]`.
+* **Safety net (ADR-014):** `TwinRuntime.simulate` runs base and branch when a perturbation is non-zero and returns `base + 4σ·tanh(Δ/4σ)`. It fixed 5/20 unstable official-shock tests (raw responses up to 9.1σ). `limit_response` binds its default limit at definition time: patch the function, not the constant, in experiments.
+* **Training on 16 GB:** K=10 backprop swaps without gradient checkpointing (44 s/iter); `grad_ckpt_min_k=8` brings it to 3.3 s/iter. Raw weights beat the EMA during short rollout stages, so the trainer validates both.
+* **Ensemble γ:** the spread-skill optimum needs γ≈8, which makes 12σ initial perturbations. γ is capped at 3 (perturbation rms ≈ one day of change) and the ensemble is documented as initial-state uncertainty only (day-4 spread/skill 0.43).
+* **Studio checks without a browser tool:** run the twin on port 8000 and `npx vite` in `dashboard/`, then
+  `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --window-size=1680,1020 --virtual-time-budget=20000 --screenshot=out.png "http://localhost:5173/?api=http://localhost:8000&mode=adjoint&target=19,73&tday=5&design=2"`.
+* **Scenario pack honesty:** all 25 scenarios are inside the training years, so the Hindcast view shows behaviour, not held-out skill (the caption says so).
+* `pytest -q` stacks with the config's own `-q` and hides the summary line: use plain `pytest`.

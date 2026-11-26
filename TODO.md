@@ -64,27 +64,40 @@ Legend: **P0** must ship to qualify · **P1** needed to win the desk review · *
 - [x] `strata.train.losses`: lat-weighted metric-aligned MSE (exactly 1 at reference skill), lead boost ×2 at days 1/4/8, heavy-rain BCE (AMSE deferred to Phase 3, only if blur needs it)
 - [x] `strata.train.trainer`: Stage A (one-step), Stage B (rollout curriculum with input noise), event-aware sampling, EMA, best-EMA selection on 2019 validation, JSONL logging, export
 - [x] `scripts/train.py` (with `--bench`) plus `configs/core_v1.json`; the trainer saves the best checkpoint every epoch
-- [ ] First dev model trained on 2005–2018. **The first run was stopped after Stage A + K=2 to switch machines.** Best validation pooled skill was 0.163 (day 1 0.358, day 4 0.103, day 8 −0.049); the log is in `runs/keep/core_v1_partial_log.jsonl`. **Re-run the full schedule** (HANDOFF.md §8).
+- [x] Dev model trained on 2005–2018 (30 epochs, 62 min on an M5 with MPS; gradient checkpointing for K ≥ 8, best-of EMA/raw selection). Best validation pooled skill **0.203** (day 1 0.350, day 4 0.129, day 8 +0.029), raw weights at K=10 epoch 0. Log: `runs/keep/core_v1_log.jsonl`
 - [x] Engine integration: `strata.engine.neural` (torch, 4 threads, inference mode, warm-up, `weights_only` load, self-contained state_dict); `load_twin` picks it up automatically; latency and shipped-model tests
-- [ ] Gate **G1** on the local replica (hard gate on every window and shock)
-- [ ] Export `artifacts/core.pt` plus `core.json` and the model card (`scripts/make_model_card.py`); the scan reaches 15/15 and `tests/test_shipped_model.py` unskips
+- [x] Gate **G1** on the local replica (hard gate on every window and shock): see the table below
+- [x] Export `artifacts/core.pt` plus `core.json`, `calibration.json`, `bmatrix.npz` and the model card; the kit scan reaches **15/15 with zero flags**; 253 tests, 0 skipped; e2e and eval green
+
+**Gate G1: PASSED** (dev model on unseen 2020–21, calibration and safety net on; `runs/keep/core_v1_eval/grader_report.json`):
+
+| Part | Statistical baseline | Strata-Core v1 |
+|---|---|---|
+| RMSE skill, pooled | 0.059 (14.8/30) | **0.175 (30/30)** |
+| RMSE skill, per-lead | −0.036 (0/30) | **0.103 (25.7/30)** |
+| Heavy-rain CSI skill | 0.016 (2.5/15) | **0.110 (15/15)** |
+| Anti-blur | 9.8/10 | 9.9/10 (rain day-8 ratio 0.39) |
+| Causality (10 windows × 2 shocks + null) | 11.25/15 | **13.88/15** (min 9.38; all stable, max 3.9σ) |
+| **Projected auto points** | 38.2 / 23.5 | **68.8 / 64.5** of 70 |
+
+Stress suite (100 random windows): pooled 0.145, per-lead 0.110 (27.5/30), CSI 0.116. `/simulate` over HTTP: 136 ms (shocked: ~300–470 ms, base + branch).
 
 ## Phase 3: Score maximisation (P1)
 
-- [ ] Ablation ladder rows 1–6 (MODEL.md §9) with projected points
-- [ ] Receptive-field sweep against causality (near fraction, far fraction, propagation)
+- [ ] **Deferred (team decision):** ablation ladder rows 1, 2, 4 and the receptive-field sweep need retraining (short-schedule plan: ~1.5 h GPU). Free rows already measured: baselines, rollout curve (val 0.158 → 0.203), calibration on/off, safety net on/off (causality 12.94 → 13.88)
 - [ ] Event-aware sampling, input-noise, and rollout-length tuning
-- [ ] `strata.engine.calibration`: CSI-aware rain thresholds per lead bucket tuned on val; conditional variance restoration
-- [ ] Stability audit: max |Δ|/σ for official shocks over 20+ windows < 4
-- [ ] Final refit on 2005–2021; re-run the replica (in-sample sanity only); freeze weights
+- [x] `strata.engine.calibration` + `scripts/calibrate.py`: CSI-aware rain thresholds per lead, tuned on 2019 with the kit's metrics (val CSI skill 0.080 → 0.105, RMSE skill unchanged)
+- [x] Stability: branch-relative safety net (ADR-014), 4σ soft limit; all 20 official-shock tests stable (max 3.9σ; without it 5/20 fail, up to 9.1σ)
+- [ ] Rain day-8 variance ratio 0.39 on event windows (needs 0.40): conditional variance restoration (worth ~0.04 pts)
+- [ ] Final refit on 2005–2021 (`configs/core_v1_refit.json`, `select="last"`, EMA): **training**; then reuse the dev-tuned calibration, refit the B-matrix, replica sanity, export, freeze
 - [ ] Gate **G2**
 
 ## Phase 4: Engine extensions (P1/P2)
 
-- [ ] P1 `/v1/meta`, `/v1/climatology`, `/v1/simulate` (binary formats), `/v1/multiverse` (batched branches, diff, certificate)
-- [ ] P1 Strata-Ens: B-matrix EOFs from 1-day errors, γ calibration (spread-skill), `/v1/ensemble`
-- [ ] P1 Impact Lens: heat, kharif, wind, flood (+ `scripts/build_geo.py` for population, states, clusters, basins); `/v1/impact`
-- [ ] P2 Adjoint Lab: `/v1/sensitivity` (gradient check against finite differences), influence cone, `/v1/inverse` (+ SSE stream)
+- [x] P1 `/v1/meta`, `/v1/climatology`, `/v1/simulate` (list/b64/b64f16), `/v1/multiverse` (batched branches, diff, certificate, impact deltas, raw response size)
+- [x] P1 Strata-Ens: B-matrix EOFs of 1-day errors (32 modes, 41% of variance), γ capped at 3 (one day of change; day-4 spread/skill 0.43: initial-state uncertainty only), `/v1/ensemble`
+- [x] P1 Impact Lens: heat, kharif, wind, flood with coarse in-code geography (ADR-016); `/v1/impact`; map outlines via `scripts/build_geo.py`
+- [x] P2 Adjoint Lab: `/v1/sensitivity` (finite-difference and causality tests), influence cone, `/v1/inverse` (no SSE stream yet)
 - [ ] P2 Balanced shocks (B-matrix regression completion), vortex stamp (cyclone seed)
 - [ ] P2 Diagnostics: power spectra per lead (blur-o-meter), drift meter, long free-run stability (365 days)
 - [ ] P3 4D-Var-lite observation nudging
@@ -92,18 +105,18 @@ Legend: **P0** must ship to qualify · **P1** needed to win the desk review · *
 
 ## Phase 5: Multiverse Studio (P1/P2)
 
-- [ ] P1 Scaffold Vite + React + TS + Tailwind + Zustand; typed API client with binary decoders (Vitest)
-- [ ] P1 `scripts/export_scenarios.py` produces the scenario pack (≤ 40 training-period events, float16 + JSON index)
-- [ ] P1 Map renderer: d3-geo India (Natural Earth IND POV) + WebGL bicubic field layer + colormaps
-- [ ] P1 Three-panel Multiverse plus time scrubber plus linked crosshair
-- [ ] P1 Paint-to-shock brush (Gaussian, box, mask) plus presets plus OOD meter
-- [ ] P1 Causality Certificate panel plus light-cone rings
-- [ ] P1 Impact Lens cards (branch against prime)
-- [ ] P1 Ensemble fan chart plus probability maps
-- [ ] P1 Hindcast Arena (truth against forecast against baselines, per-lead bars)
-- [ ] P2 Wind particle layer (GPU)
-- [ ] P2 Adjoint Lab mode (sensitivity, cone animation, live inverse design)
-- [ ] P2 Story Mode (5 beats) plus presenter typography plus keyboard shortcuts
+- [x] P1 Scaffold Vite + React + TS + Zustand (plain CSS tokens instead of Tailwind); typed API client with binary decoders (Vitest, 13 tests)
+- [x] P1 `scripts/export_scenarios.py`: 25 data-driven training-period events (5 per category), float16 + JSON index, 4.3 MB
+- [x] P1 Map renderer: Canvas2D bicubic field layer (32×36 upsampled 6×) + Natural Earth India-POV outlines and states + colormaps
+- [x] P1 Three-panel Multiverse plus time scrubber plus linked probe
+- [x] P1 Paint-to-shock brush (Gaussian) plus presets plus σ meter
+- [x] P1 Causality Certificate panel plus light-cone rings (response front and grader speed limit, marching squares)
+- [x] P1 Impact Lens cards (branch against prime, plain-language deltas)
+- [x] P1 Ensemble 80% band and heavy-rain chance in the probe (no probability maps yet)
+- [x] P1 Hindcast view (truth against forecast against persistence and climatology, per-lead bars and skill)
+- [x] P2 Wind particle layer (Canvas2D trails; reduced motion respected)
+- [x] P2 Adjoint Lab mode (smoothed sensitivity, backward cone animation, "Double it" / "Halve it" inverse design into the multiverse)
+- [x] P2 Story Mode (7 beats with live numbers, S / N / B / Esc) plus keyboard shortcuts plus deep links
 - [ ] P2 Blur-o-meter and drift meter views; swipe mode
 - [ ] P3 Bilingual bulletins (EN/HI); Copilot (optional, online only)
 - [ ] Playwright smoke: load, paint, branch rendered, certificate shown

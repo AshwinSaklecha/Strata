@@ -4,7 +4,7 @@ Yugaantar DevForge, Track 2: **Multiverse of Monsoon**.
 
 Strata rolls India's atmosphere forward day by day: 2 m temperature, rain, 10 m wind, sea-level pressure, and column water vapour on a 32×36 grid of 1° cells. It also branches alternate universes from localised shocks, like a warmer Bay of Bengal or a weaker monsoon wind. A compact, physics-aware neural core runs on CPU in milliseconds. **Multiverse Studio** is a live dashboard where you paint a shock and watch it ripple across India, with causality diagnostics, uncertainty, adjoint sensitivity, and impact lenses.
 
-> Status: Phases 0–1 done (contract server, fallback twin, local grader replica). Phase 2 neural core code is done and tested; the dev model needs a full training run (see HANDOFF.md §8). See [TODO.md](TODO.md) for progress and [ARCHITECTURE.md](ARCHITECTURE.md) for the design.
+> Status: see [TODO.md](TODO.md) for progress, [HANDOFF.md](HANDOFF.md) for the latest state, and [ARCHITECTURE.md](ARCHITECTURE.md) for the design.
 
 ## Quick start
 
@@ -25,7 +25,27 @@ Local Stage-1 replica (scored with the organiser's own code on data-driven windo
 .venv/bin/python -m pytest -m eval                                                      # real-data gates
 ```
 
-Training (Phase 2): `python scripts/train.py --config configs/core_v1.json`. See [docs/MODEL.md](docs/MODEL.md).
+Training: `python scripts/train.py --config configs/core_v1.json` (dev model, validation on 2019), then
+`python scripts/calibrate.py --artifacts runs/core_v1/export` (CSI-aware rain thresholds) and
+`python scripts/evaluate.py --artifacts runs/core_v1/export --name core_v1_eval`. See [docs/MODEL.md](docs/MODEL.md).
+
+## Multiverse Studio (dashboard)
+
+```bash
+.venv/bin/python serve.py --port 8000                # the twin, with the /v1 engine API
+cd dashboard && npm install && npm run dev           # http://localhost:5173 (?api=http://host:8000 to point elsewhere)
+```
+
+* **Multiverse**: Timeline Prime, a Branch from a preset or a shock painted on the map, and their difference with the
+  grader's causality checks evaluated live (response front and speed-limit rings), plus Impact Lens deltas.
+* **Adjoint lab**: click a place and an outcome; one backward pass through the neural twin shows where today's state
+  decides it, the influence cone flows back in time, and "Double it" designs the smallest smooth shock that does so.
+* **Hindcast**: forecast against what happened and against persistence and climatology, lead by lead.
+* Keys: space plays, arrows step days, 1/2/3 switch modes. Deep links: `?scenario=<id>&mode=adjoint&target=19,73&tday=5`.
+
+The scenario pack (`dashboard/public/scenarios/`, built by `scripts/export_scenarios.py`) holds 25 data-driven event
+windows from the 2005–2021 training archive as float16 binaries: demo initial conditions only, never read by `serve.py`.
+Map outlines are Natural Earth (public domain, India point of view), built by `scripts/build_geo.py`.
 
 ## Repository map
 
