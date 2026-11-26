@@ -209,3 +209,13 @@ def test_stage_a_checkpoint_is_saved_when_asked(setup, tmp_path):
     tr.fit()
     d = tmp_path / "stage_a"
     assert (d / "core.pt").is_file() and json.loads((d / "core.json").read_text())["best_val"]["stage"] == "A"
+
+
+def test_plain_mse_switch_uses_uniform_z_weights(setup, tmp_path):
+    """Ablation D: plain z-scored MSE (1/std^2, equal for every lead) instead of metric-aligned weights."""
+    arc, clim, stats, ts = setup
+    cfg = TrainConfig(name="mse", model=TINY, train_years=(2001, 2002), val_years=(2003, 2003), batch=2,
+                      stage_a_epochs=0, stage_b=[], device="cpu", plain_mse=True)
+    tr = Trainer(cfg, arc, clim, stats, ts, tmp_path, log=lambda *_: None)
+    w = tr.loss.w.numpy()
+    np.testing.assert_allclose(w, np.broadcast_to(1.0 / np.asarray(stats.std, "f8") ** 2, w.shape), rtol=1e-5)

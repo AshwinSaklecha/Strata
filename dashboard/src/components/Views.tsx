@@ -3,6 +3,7 @@ import { DIFF_FLOOR, RAMPS, divergingScale, magnitudeScale, viewScale } from "..
 import { distanceToMask } from "../lib/contour";
 import { CELLS, CH, LAT_W, NLAT, NLON, VIEWS, plane, viewDiff, viewField, type Channel } from "../lib/grid";
 import { gaussianBlur } from "../lib/interp";
+import { radialSpectrum, varianceRatio } from "../lib/spectrum";
 import { useStudio } from "../state/store";
 import { FieldMap, type Ring } from "./FieldMap";
 import { Legend } from "./Controls";
@@ -159,6 +160,28 @@ export function AdjointView() {
 }
 
 // ------------------------------------------------------------------ Hindcast
+/** Blur-o-meter: spatial power spectra of forecast and truth on the chosen day, and the day-8 variance ratio. */
+function BlurMeter({ fc, obs, fc8, obs8, unit, day }: { fc: Float32Array; obs: Float32Array; fc8: Float32Array; obs8: Float32Array; unit: string; day: number }) {
+  const sF = radialSpectrum(fc), sO = radialSpectrum(obs);
+  const ratio8 = varianceRatio(fc8, obs8);
+  const all = [...sF, ...sO].filter((v, k) => k > 0 && v > 0);
+  const lo = Math.log10(Math.min(...all)), hi = Math.log10(Math.max(...all));
+  const n = sF.length - 1;
+  const pts = (s: number[]) => s.slice(1).map((v, k) => `${(k / (n - 1)) * 100},${48 - ((Math.log10(Math.max(v, 1e-30)) - lo) / (hi - lo || 1)) * 44 - 2}`).join(" ");
+  return (
+    <section className="panel blur">
+      <h2>Blur-o-meter <span className="h-sub">power by spatial scale, day {day + 1}</span></h2>
+      <svg viewBox="0 0 100 50" preserveAspectRatio="none" className="spark tall" aria-label="Power spectra of forecast and truth">
+        <polyline points={pts(sO)} className="s-truth" />
+        <polyline points={pts(sF)} className="s-branch" />
+      </svg>
+      <div className="axis"><span>large scales</span><span>small scales</span></div>
+      <p className="legend-note"><span className="sw truth" /> truth <span className="sw branch" /> twin. A blurry model drops away on the right.</p>
+      <p className={`ratio num ${ratio8 >= 0.4 ? "pos" : "neg"}`}>Day-8 variance kept: {(ratio8 * 100).toFixed(0)}% <span className="h-sub">(this window; the grader averages over all its windows and wants ≥ 40%)</span></p>
+    </section>
+  );
+}
+
 function latRmse(a: Float32Array, b: Float32Array): number {
   let s = 0;
   for (let i = 0; i < NLAT; i++) for (let j = 0; j < NLON; j++) { const d = a[i * NLON + j] - b[i * NLON + j]; s += d * d * LAT_W[i]; }
@@ -205,6 +228,9 @@ export function HindcastView() {
         <Legend scale={eScale} unit={unit} />
       </div>
       <div className="panels hindcast">
+        {result && data && fc && obs && (
+          <BlurMeter fc={fc} obs={obs} fc8={viewField(result.base.data, 7, view)} obs8={viewField(data, 10, view)} unit={unit} day={day} />
+        )}
         <section className="panel wide">
           <h2>Error by lead day <span className="h-sub">latitude-weighted RMSE, {unit}; lower is better</span></h2>
           <div className="leadchart">

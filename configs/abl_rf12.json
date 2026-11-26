@@ -1,0 +1,52 @@
+{
+ "name": "abl_rf12",
+ "model": {
+  "c0": 96,
+  "c1": 192,
+  "n_a": 1,
+  "n_b": 2,
+  "n_c": 1,
+  "k_full": 3,
+  "k_half": 3,
+  "embed_ch": 16,
+  "adv_max_cells": 2.0,
+  "adv_alpha_init": 1.0,
+  "clip_sigma": 8.0
+ },
+ "train_years": [
+  2005,
+  2018
+ ],
+ "val_years": [
+  2019,
+  2019
+ ],
+ "batch": 32,
+ "lr": 0.001,
+ "weight_decay": 0.05,
+ "warmup_iters": 200,
+ "stage_a_epochs": 12,
+ "stage_b": [
+  [
+   2,
+   1,
+   0.0003
+  ],
+  [
+   4,
+   2,
+   0.0002
+  ]
+ ],
+ "ema_decay": 0.999,
+ "grad_clip": 1.0,
+ "input_noise": 0.02,
+ "bce_weight": 0.1,
+ "lead_boost": 2.0,
+ "top_frac": 0.1,
+ "boost": 2.0,
+ "val_stride": 3,
+ "seed": 0,
+ "device": "auto",
+ "save_stage_a": false
+}

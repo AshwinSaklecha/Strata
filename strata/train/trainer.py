@@ -57,6 +57,7 @@ class TrainConfig:
     grad_ckpt_min_k: int = 8  # recompute each step in backward for K >= this (BPTT memory); 0 = never
     select: str = "best"       # "best": keep the best validation snapshot; "last": export the final weights (refit)
     final_source: str = "ema"  # for select="last": "ema" or "raw"
+    plain_mse: bool = False     # ablation: z-scored MSE with uniform weights instead of metric-aligned ones
     save_stage_a: bool = False # also export the best end-of-Stage-A weights to <out>/stage_a (ablation: one-step only)
 
     @classmethod
@@ -130,7 +131,10 @@ class Trainer:
         self.sampler = WindowSampler(arc, cfg.train_years, history=3, horizon=self.max_k, day_scores=scores,
                                      top_frac=cfg.top_frac, boost=cfg.boost)
         self.val_starts = window_starts(arc, cfg.val_years[0], cfg.val_years[1], 3, 10)[::cfg.val_stride]
-        self.loss = MetricLoss(train_stats["loss_weights"], lead_boost=cfg.lead_boost, bce_weight=cfg.bce_weight)
+        weights = np.asarray(train_stats["loss_weights"], "f8")
+        if cfg.plain_mse:  # ablation: every variable and lead weighted only by 1/std^2
+            weights = np.broadcast_to(1.0 / np.asarray(stats.std, "f8") ** 2, weights.shape).copy()
+        self.loss = MetricLoss(weights, lead_boost=1.0 if cfg.plain_mse else cfg.lead_boost, bce_weight=cfg.bce_weight)
         self.opt = torch.optim.AdamW(self.model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
         self.history: list[dict] = []
         self.best = {"ss_pooled": -math.inf}
