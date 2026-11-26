@@ -23,17 +23,31 @@ def _load_state(path: Path) -> dict:
 
 
 class NeuralCore:
-    def __init__(self, model: StrataCore, name: str):
+    def __init__(self, model: StrataCore, name: str, meta: dict | None = None):
         self.model = model.eval()
         self.name = name
+        self.meta = dict(meta or {})
         self.last_p_heavy = None
 
-    def forecast(self, init_states: np.ndarray, theta0: float, steps: int) -> np.ndarray:
+    def forecast_batch(self, xs: np.ndarray, theta0: float, steps: int):
+        """xs [B, 3, 6, H, W] (universes sharing one day of year) -> (rollouts [B, steps, ...], P(heavy) [B, steps, H, W])."""
+        with torch.inference_mode():
+            x = torch.from_numpy(np.ascontiguousarray(xs, dtype=np.float32))
+            th = torch.full((x.shape[0],), float(theta0), dtype=torch.float32)
+            out, logits = self.model.rollout(x, th, int(steps))
+            return out.numpy(), torch.sigmoid(logits).numpy()
+
+    def forecast_full(self, init_states: np.ndarray, theta0: float, steps: int):
+        """-> (rollout [steps, 6, H, W], P(tp > 10 mm/day) [steps, H, W]), both float32 numpy."""
         with torch.inference_mode():
             x = torch.from_numpy(np.ascontiguousarray(init_states, dtype=np.float32))[None]
             out, logits = self.model.rollout(x, torch.tensor([theta0], dtype=torch.float32), int(steps))
-            self.last_p_heavy = torch.sigmoid(logits[0]).numpy()
-            return out[0].numpy()
+            p = torch.sigmoid(logits[0]).numpy()
+            self.last_p_heavy = p
+            return out[0].numpy(), p
+
+    def forecast(self, init_states: np.ndarray, theta0: float, steps: int) -> np.ndarray:
+        return self.forecast_full(init_states, theta0, steps)[0]
 
 
 def load_neural_core(core_pt, core_json, artifacts=None) -> NeuralCore:
@@ -44,7 +58,7 @@ def load_neural_core(core_pt, core_json, artifacts=None) -> NeuralCore:
                        state["clim_coeffs"].numpy(), state["static"].numpy())
     model.load_state_dict(state, strict=True)
     torch.set_num_threads(max(1, min(int(meta.get("threads", 4)), os.cpu_count() or 1)))
-    core = NeuralCore(model, str(meta.get("name", "strata-core")))
+    core = NeuralCore(model, str(meta.get("name", "strata-core")), meta=meta)
     core.forecast(np.repeat(np.asarray(state["mean"].numpy())[None, :, None, None], 3, 0)
                   * np.ones((3, 6, 32, 36), np.float32), 1.0, 2)  # warm-up
     return core

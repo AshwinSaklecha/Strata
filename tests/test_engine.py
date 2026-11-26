@@ -84,6 +84,67 @@ def test_official_shocks_nonzero_and_localised(twin, state, std, kit):
         assert res["nonzero"] and res["localized"] and res["stable"] and res["no_teleport"], (name, res)
 
 
+class _AmplifyingCore:
+    """Persistence plus a 6x amplified response to whatever the last input day carries above a fixed reference:
+    a stand-in for a core whose shock response explodes."""
+
+    name = "amplifier"
+
+    def __init__(self, ref):
+        self.ref = np.asarray(ref, "f4")
+
+    def forecast(self, init_states, theta0, steps):
+        x = init_states[-1]
+        return np.repeat((self.ref + 6.0 * (x - self.ref))[None], steps, axis=0).astype("f4")
+
+
+def test_response_limiter_bounds_any_shock_and_keeps_small_ones(tiny_artifacts, std):
+    from strata.engine.artifacts import load_artifacts
+    from strata.engine.twin import RESPONSE_LIMIT_SIGMA, TwinRuntime
+
+    st = make_state(11)
+    tw = TwinRuntime(_AmplifyingCore(st[-1]), load_artifacts(tiny_artifacts))
+    base = tw.simulate(st, DOY, 5, None)
+    big = np.zeros((6, 32, 36), "f4")                    # channels whose amplified response stays inside the clamps
+    big[4, 10:14, 10:14] = 1.5 * std[4]                 # msl: raw response +9 sigma
+    big[2, 20:22, 20:22] = -1.5 * std[2]                # u10: raw response -9 sigma
+    z = (tw.simulate(st, DOY, 5, big) - base) / std[None, :, None, None]
+    assert tw.last_raw_max_sigma > 8.5
+    assert np.abs(z).max() <= RESPONSE_LIMIT_SIGMA + 1e-3 < 5.0
+    assert z[:, 4, 11, 11].min() > 3.5 and z[:, 2, 21, 21].max() < -3.5      # signs and strength kept
+    small = np.zeros((6, 32, 36), "f4")
+    small[0, 5, 5] = 0.02 * std[0]                      # raw response 0.12 sigma: essentially untouched
+    zs = (tw.simulate(st, DOY, 5, small) - base) / std[None, :, None, None]
+    assert zs[0, 0, 5, 5] == pytest.approx(0.12, rel=0.01)
+    zero = tw.simulate(st, DOY, 5, np.zeros((6, 32, 36), "f4"))
+    assert zero.tobytes() == base.tobytes()
+
+
+def test_response_limiter_keeps_values_between_base_and_raw_branch(tiny_artifacts, std):
+    from strata.engine.artifacts import load_artifacts
+    from strata.engine.twin import TwinRuntime
+
+    st = make_state(12)
+    st[:, 1] = 1.0
+    tw = TwinRuntime(_AmplifyingCore(st[-1]), load_artifacts(tiny_artifacts))
+    pert = np.zeros((6, 32, 36), "f4")
+    pert[1, 8:12, 8:12] = -0.9                           # drying: raw branch would go negative, clamped to 0
+    out = tw.simulate(st, DOY, 3, pert)
+    assert out[:, 1].min() >= 0.0
+
+
+def test_multiverse_branches_use_the_same_limiter(tiny_artifacts, std):
+    from strata.engine.artifacts import load_artifacts
+    from strata.engine.twin import TwinRuntime
+
+    st = make_state(13)
+    tw = TwinRuntime(_AmplifyingCore(st[-1]), load_artifacts(tiny_artifacts))
+    big = np.zeros((6, 32, 36), "f4")
+    big[5, 10:14, 10:14] = 2.0 * std[5]
+    outs, _ = tw.simulate_many(st, DOY, 4, [None, big])
+    np.testing.assert_allclose(outs[1], tw.simulate(st, DOY, 4, big), rtol=1e-6, atol=1e-3)
+
+
 def test_anomaly_relaxes_toward_climatology(twin):
     theta = K.angle_from_sincos(DOY)
     clim0 = twin.climatology(theta)

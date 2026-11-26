@@ -17,6 +17,7 @@ from fastapi.responses import JSONResponse, Response
 
 from ..core.contract import ContractError, encode_rollout, parse_simulate
 from ..engine.twin import TwinRuntime
+from .v1 import register_v1
 
 log = logging.getLogger("strata.api")
 
@@ -57,4 +58,5 @@ def create_app(twin: TwinRuntime) -> FastAPI:
         rollout = encode_rollout(np.asarray(out, np.float32))
         return _json({"rollout": rollout, "inference_ms": float((time.perf_counter() - t0) * 1000.0)})
 
+    register_v1(app, twin, lock)
     return app
