@@ -1,6 +1,6 @@
 # HANDOFF: start here (context for a new Claude session)
 
-This file carries everything the previous session knew that is **not** obvious from the code. Read it fully, then `CLAUDE.md` (rules), `ARCHITECTURE.md` (design), and `TODO.md` (plan and status). Last updated at the end of Phase 0.
+This file carries everything the previous session knew that is **not** obvious from the code. Read it fully, then `CLAUDE.md` (rules), `ARCHITECTURE.md` (design), and `TODO.md` (plan and status). Last updated mid-Phase 2: all Phase 2 code is done and tested; the first full training run was stopped early when we switched machines, so the model must be retrained (about 30 min) before evaluation and export.
 
 ---
 
@@ -17,8 +17,22 @@ GitHub: `https://github.com/AshwinSaklecha/Strata` (branch `main`). Collaborator
   * Pieces: `strata/data/{dataset,events,regions,train_stats}.py`, `strata/eval/grader.py`, `scripts/evaluate.py`.
   * Tests: 154 fast tests (1 skipped), 2 e2e and 3 real-data `eval` tests pass.
   * Baseline projection for the statistical twin on hidden-suite-like windows: **38.2/70** auto points under the pooled reading, 23.5/70 per-lead. Breakdown in `TODO.md` (Gate G-P1) and `docs/SCORING.md` §5.1.
-* **Next: Phase 2** (the Strata-Core neural model). Detailed plan in §8 and `TODO.md`.
-* `/health` currently reports `model_name: "strata-statistical-v1"` (the fallback twin). The neural core does not exist yet.
+* **Phase 2 (Strata-Core neural model): CODE DONE, TRAINING NOT FINISHED.**
+  * Done and tested:
+    * `strata/physics/ops.py`: sphere operators plus semi-Lagrangian advection;
+    * `strata/model/{blocks,core}.py`: the network, `receptive_field()`, Jacobian test;
+    * `strata/train/{losses,trainer}.py`: metric-aligned loss, Stage A plus rollout curriculum, EMA, best-checkpoint saving, export;
+    * `strata/engine/neural.py`: loader; `load_twin` picks it up automatically;
+    * `scripts/train.py` (with `--bench`), `configs/core_v1.json`, `scripts/make_model_card.py`.
+  * Tests: 177 fast tests pass, and 4 are skipped until shipped weights exist (`tests/test_shipped_model.py` and the full 15/15 scan). 2 e2e tests pass.
+  * Measured: **1.25M params**, 10 steps in **58 ms** on 4 CPU threads (85 ms on 1). The latency budget is 5 s, so there is room to grow the model in Phase 3.
+  * **The first dev training run (train 2005–2018, val 2019) was stopped early, after Stage A plus the K=2 stage, to switch machines.** No weights were saved: the trainer only exported at the end. It now saves `runs/<name>/checkpoint/` every time validation improves. Its per-epoch log is in `runs/keep/core_v1_partial_log.jsonl`.
+  * What that run showed (validation skill vs min(persistence, harmonic climatology), leads 1/4/8):
+    * Stage A, 20 epochs: pooled skill climbed 0.03 → **0.162**, with day 1 at **0.35** and day 4 at 0.10. Day 8 slipped slightly below zero (−0.05) as one-step training continued.
+    * K=2 rollout stage: pooled skill **0.163** (best), day 1 0.358, day 4 0.103, day 8 −0.049.
+    * For comparison, the statistical baseline is about 0.065 pooled on the test suite.
+    * The K = 4/6/10 rollout stages, which target day 8, never ran.
+* `/health` still reports `model_name: "strata-statistical-v1"` because no neural weights are shipped yet. The fallback twin is valid and clears the hard gate.
 
 ## 3. Setting up the new machine
 
@@ -67,8 +81,8 @@ Full detail is in `docs/SCORING.md`.
 ## 6. Key architecture decisions (rationale in `docs/DECISIONS.md`)
 
 1. **Custom model trained from scratch.** Pretrained weather models (GraphCast, Pangu, …) need global upper-air 6-hourly data, and the rules require weights built during the hackathon.
-2. **Strata-Core**: a ~2M-parameter **Bounded U-Net** (ConvNeXt blocks, one downsample, FiLM conditioning on the day-of-year angle).
-   * Its per-step receptive field is capped at ≤ ~12 cells, which caps the physical speed at about 900 km/day. **Causality holds by construction**, with no spectral or global attention mixing.
+2. **Strata-Core**: a 1.25M-parameter **Bounded U-Net** (ConvNeXt blocks, one downsample, FiLM conditioning on the day-of-year angle).
+   * Its per-step receptive field is capped at 16 cells (network 11, plus advection ≤ 4, plus 1 for interpolation; measured reach 15). **Causality holds by construction**, with no spectral or global attention mixing.
    * Residual heads for t2m, u10, v10, msl and tcwv; an absolute softplus head for rain; a heavy-rain probability head.
    * Physics input features: semi-Lagrangian advection with a learned steering-wind scale, moisture-flux convergence in mm/day, vorticity, divergence, pressure gradient.
    * Climatology input from the shipped harmonic climatology.
@@ -93,24 +107,40 @@ Full detail is in `docs/SCORING.md`.
   * stretch: bilingual (EN/HI) template bulletins.
 * Priority order: **qualify, then score, then wow**. P0/P1/P2/P3 labels are in `TODO.md`.
 
-## 8. What to do next (concrete)
+## 8. What to do next (concrete): finish Phase 2
 
-**Phase 1 is done.** Use the harness like this:
-* `python scripts/build_artifacts.py --last-year 2018 --out runs/dev_artifacts` builds dev artifacts (train years only; `runs/` is gitignored, so rebuild them on a new machine, about 5 s).
-* `python scripts/evaluate.py --artifacts runs/dev_artifacts --name <run>` produces the projected Stage-1 table plus `runs/<run>/grader_report.json`. Any twin works: `load_twin` picks the neural core automatically once `core.pt` and `core.json` are in the artifacts dir.
-* `pytest -m eval` runs the real-data gates.
-* `artifacts/train_stats.json` (and the dev copy) holds `sigma_delta` (tendency scale per channel) and `loss_weights[k][c] = 1/min(MSE_persist, MSE_clim)`. The weights apply to physical-unit MSE. Use them in the Phase 2 loss.
-* Baseline to beat: `runs/keep/baseline/grader_report.json` (38.2/70 pooled). The statistical twin **fails "propagates" on every shock** and has rain blur 0.34 in event windows. The neural core must fix both, and must make per-lead skill positive.
+On the new machine, after setup (§3, including copying `data/india_climate_train.nc`):
 
-**Phase 2: Strata-Core** (needs torch):
-* `strata/physics/ops.py` (sphere gradient, divergence, vorticity, semi-Lagrangian advection, all tested against analytic fields);
-* `strata/model/` (blocks, `receptive_field(config)`, a Jacobian-support test);
-* `strata/train/` (losses, trainer with Stage A one-step then Stage B rollout, EMA);
-* `scripts/train.py`, `configs/core_v1.yaml`;
-* `strata/engine/neural.py` exposing `load_neural_core(core_pt, core_json, artifacts)`. `twin.py` already lazy-imports it.
-* Export `artifacts/core.pt` and `core.json`; the scan should then reach 15/15.
-* Latency target: < 1 s for 10 steps on CPU with 4 threads.
-* Training hardware: Apple M4 Pro, 24 GB (MPS) on the old laptop. **Check what the new laptop has** (CUDA? MPS?) and adapt the device selection.
+1. **Rebuild dev artifacts** (gitignored, about 5 s):
+   `.venv/bin/python scripts/build_artifacts.py --last-year 2018 --out runs/dev_artifacts`
+2. **Check speed on this hardware**:
+   `.venv/bin/python scripts/train.py --config configs/core_v1.json --bench 10`
+   * Device is chosen automatically (CUDA, then MPS, then CPU).
+   * The old M4 Pro (MPS) took 0.4 min/epoch at K=1 and 3.9 min/epoch at K=10, about 30 min for the full schedule. A CUDA GPU should be faster.
+   * If it is too slow, cut `stage_a_epochs` or the `stage_b` epochs in the config, or pass `--max-minutes`.
+3. **Train the dev model** in the background:
+   `.venv/bin/python scripts/train.py --config configs/core_v1.json > runs/core_v1.out 2>&1`
+   * Watch `runs/core_v1/log.jsonl` (one JSON line per epoch: `ss_pooled`, `ss_d1/d4/d8`).
+   * The best weights land in `runs/core_v1/checkpoint/` as training goes, and in `runs/core_v1/export/` at the end. The export is a complete artifacts dir, including the statistical-twin files from `runs/dev_artifacts`.
+   * Watch day-8 skill during the K=4/6/10 stages. If it stays below zero, Phase 3 levers are: more rollout epochs, larger weight on long leads, a bigger model (latency allows it).
+4. **Gate G1 on the local replica**:
+   `.venv/bin/python scripts/evaluate.py --artifacts runs/core_v1/export --name core_v1_eval`
+   * Compare with the baseline (`runs/keep/baseline/grader_report.json`: 38.2/70 pooled, 23.5 per-lead).
+   * G1 needs, on every window: valid output, beats persistence at day 4, null shock identical, and a non-zero localised response to both shocks.
+   * Also check that "propagates" now passes (the baseline fails it) and the rain blur ratio (baseline 0.34).
+5. **Export to the shipped artifacts**:
+   * Copy `runs/core_v1/export/core.pt` and `core.json` into `artifacts/`. Keep the other `artifacts/` files: they are the 2005–2021 statistical fallback.
+   * `python scripts/make_model_card.py --export artifacts --report runs/core_v1_eval/grader_report.json`
+   * Copy the report to `runs/keep/core_v1_eval/`.
+   * Then `pytest` (the shipped-model tests and the full **15/15 scan** test unskip), `pytest -m e2e` (the kit validator against the neural server), and `pytest -m eval`.
+6. Update `TODO.md` (Phase 2 remaining boxes and Gate G1 numbers), this file, and `docs/SCORING.md` with the neural results. Then commit and push.
+
+**Then Phase 3** (score maximisation, see `TODO.md`):
+* ablations;
+* receptive-field sweep against causality;
+* CSI-aware rain calibration (`last_p_heavy` is already exposed by `NeuralCore`);
+* rain blur;
+* final refit on 2005–2021.
 
 ## 9. Open questions to ask the user
 
@@ -123,8 +153,9 @@ Full detail is in `docs/SCORING.md`.
 * Architecture and docs before code. **Test-driven development** (failing test first).
 * Ambitious, standout features. "Dominate and win" is the explicit goal. Prefer ideas judges have not seen from other teams.
 * Is happy for Claude to proceed autonomously through phases, with concise progress updates.
-* The first push to `main` was explicitly requested. For later commits and pushes, follow the user's instructions; they have so far worked directly on `main`.
-* End commit messages with the `Co-Authored-By` line the harness specifies.
+* The user works directly on `main`, and asks for pushes at the end of each phase and before switching machines.
+* Commit messages: plain conventional messages, with **no `Co-Authored-By` trailers** (user preference).
+* The user may stop long jobs to switch machines. Keep work resumable (checkpoints, logs in `runs/keep/`) and keep this file current.
 
 ## 11. Small gotchas
 

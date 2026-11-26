@@ -4,7 +4,7 @@ Yugaantar DevForge, Track 2: **Multiverse of Monsoon**.
 
 Strata rolls India's atmosphere forward day by day: 2 m temperature, rain, 10 m wind, sea-level pressure, and column water vapour on a 32×36 grid of 1° cells. It also branches alternate universes from localised shocks, like a warmer Bay of Bengal or a weaker monsoon wind. A compact, physics-aware neural core runs on CPU in milliseconds. **Multiverse Studio** is a live dashboard where you paint a shock and watch it ripple across India, with causality diagnostics, uncertainty, adjoint sensitivity, and impact lenses.
 
-> Status: Phases 0–1 done (contract server, fallback twin, local grader replica). Phase 2 (neural core) is next. See [TODO.md](TODO.md) for progress and [ARCHITECTURE.md](ARCHITECTURE.md) for the design.
+> Status: Phases 0–1 done (contract server, fallback twin, local grader replica). Phase 2 neural core code is done and tested; the dev model needs a full training run (see HANDOFF.md §8). See [TODO.md](TODO.md) for progress and [ARCHITECTURE.md](ARCHITECTURE.md) for the design.
 
 ## Quick start
 
@@ -25,7 +25,7 @@ Local Stage-1 replica (scored with the organiser's own code on data-driven windo
 .venv/bin/python -m pytest -m eval                                                      # real-data gates
 ```
 
-Training (Phase 2): `python scripts/train.py --config configs/core_v1.yaml`. See [docs/MODEL.md](docs/MODEL.md).
+Training (Phase 2): `python scripts/train.py --config configs/core_v1.json`. See [docs/MODEL.md](docs/MODEL.md).
 
 ## Repository map
 

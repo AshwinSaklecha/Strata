@@ -37,7 +37,7 @@ and apply it autoregressively for 1–60 steps. Here x is the 6-channel state `[
 
 All operators work on the sphere: `dx = R⊕ cos φ Δλ`, `dy = R⊕ Δφ`, with `Δ = 1°`. They use central differences in the interior and one-sided differences at the edges. Every operator is differentiable, so it works inside the adjoint.
 
-* **Semi-Lagrangian advection**: the departure point is `(φ − α v Δt / R⊕, λ − α u Δt / (R⊕ cos φ))`, sampled with bilinear `grid_sample` and border padding. `α` is a **learned steering-wind scale** per advected channel, initialised at 1.5. Surface wind underestimates the steering flow, and the network learns by how much.
+* **Semi-Lagrangian advection**: the departure point is `(φ − α v Δt / R⊕, λ − α u Δt / (R⊕ cos φ))`, sampled with bilinear `grid_sample` and border padding. `α` is a **learned steering-wind scale** per advected channel, initialised at 1.0. Surface wind underestimates the steering flow, and the network learns by how much. The displacement is **capped at 4 cells per day**, which is part of the receptive-field budget.
 * **Moisture-flux convergence**: `MFC = −∇·(tcwv · v₁₀) × 86400` in mm/day. It is directly comparable to rainfall, a physically meaningful rain predictor.
 * **Vorticity and divergence**: `ζ = ∂v/∂x − ∂u/∂y`, `δ = ∂u/∂x + ∂v/∂y`, which flag cyclones and monsoon-trough convergence.
 * **Pressure gradient**: `∇msl`, the geostrophic and frictional wind driver.
@@ -55,10 +55,10 @@ up:         nearest ×2 → Conv3×3 (C1→C0), concat skip → Conv1×1 (2C0→
 C (32×36):  ConvNeXtBlock(C0, dw k=5) ×2          + FiLM(θ)
 heads:      Conv1×1 → {Δ smooth (5), tp (1), heavy-rain logit (1)}
 ConvNeXtBlock: dwconv → LayerNorm(channels) → Linear(4C) → GELU → Linear(C) → layer-scale → +residual
-padding: replicate (no artificial zero boundary); default C0=96, C1=192 → ~1.5–2.5M params
+padding: replicate (no artificial zero boundary); default C0=96, C1=192, A=B=C=2 blocks, k=3 → 1.25M params; measured 58 ms for 10 steps on 4 CPU threads
 ```
 
-* **Receptive field budget.** The theoretical radius R is computed by `strata.model.receptive_field(config)` and asserted ≤ `R_max` (config, default 12). An empirical Jacobian test checks that perturbing one cell changes nothing beyond R cells after one step. Most energy stays far inside R (effective RF ≪ theoretical), which is what the near-field (≥ 60% within 3 cells at day 1) and teleport (< 5% beyond 3 + 8(k+1) cells) checks need.
+* **Receptive field budget.** The theoretical radius R is computed by `strata.model.core.receptive_field(config)`: network 11 + advection ≤ 4 + interpolation 1 = **16 cells** for the default config. Normalisation is per-pixel LayerNorm only, because Group, Instance or BatchNorm would mix information across the whole domain. An empirical Jacobian test checks that perturbing one cell changes nothing beyond R cells after one step. Most energy stays far inside R (effective RF ≪ theoretical), which is what the near-field (≥ 60% within 3 cells at day 1) and teleport (< 5% beyond 3 + 8(k+1) cells) checks need.
 * **Why not U-Net depth > 1, FNO/AFNO/SFNO, or global attention?** They mix information globally inside one step, so a Bay of Bengal shock could move Delhi on day 1. That is unphysical and is penalised by the grader (ADR-002).
 * **Optional v2 block: Wind-Steered Neighbourhood Attention (WSNA).** Local attention within radius r, with a relative-position bias centred on the upstream departure point `−α·v·Δt`. It is an experiment, adopted only if it wins on the local grader.
 

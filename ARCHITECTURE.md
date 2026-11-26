@@ -153,7 +153,7 @@ learned per-cell embedding (16 ch) ─┘     └──────┬───�
 Design principles:
 
 1. **Residual dynamics on a climatology anchor.** Smooth fields predict tendencies, so step 0 starts from persistence. Climatology is an explicit input, so long leads relax toward a physical attractor instead of drifting.
-2. **CFL-bounded causality.** The per-step theoretical receptive field radius R (≈10–12 cells, about 1,100–1,300 km) matches the physical speed limit of daily-mean surface signals. The network cannot teleport information, so shocks stay local at day 1 and spread at physical speeds. That is exactly what the causality score measures, and it is unit-tested via the Jacobian support (ADR-002).
+2. **CFL-bounded causality.** The per-step theoretical receptive field radius R (16 cells: 11 for the network plus at most 4 for capped advection plus 1 for interpolation; measured Jacobian reach 15) matches the physical speed limit of daily-mean surface signals. The network cannot teleport information, so shocks stay local at day 1 and spread at physical speeds. That is exactly what the causality score measures, and it is unit-tested via the Jacobian support (ADR-002).
 3. **Physics-aware features, not physics-shaped handcuffs.** A semi-Lagrangian advection operator with a learned steering-wind scale, plus moisture-flux convergence in mm/day, gives the network the right inductive bias. The network stays free to correct it.
 4. **Rain is special.** Rain has an absolute (non-residual) softplus head, so it is never negative, and a separate heavy-rain probability head drives CSI-aware calibration.
 5. **Small and fast.** About 2M parameters and about 2 GFLOP per step. Ten steps target < 0.3 s of pure compute on 4 CPU cores.

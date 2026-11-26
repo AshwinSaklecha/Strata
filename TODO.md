@@ -58,15 +58,16 @@ Legend: **P0** must ship to qualify · **P1** needed to win the desk review · *
 
 ## Phase 2: Strata-Core v1 (P0, then P1)
 
-- [ ] `strata.physics.ops`: sphere gradient, divergence, vorticity, Laplacian (analytic-field tests), semi-Lagrangian advection (constant field preserved, uniform-wind shift exact)
-- [ ] `strata.model.blocks`: ConvNeXt block, FiLM, bounded U-Net; `receptive_field(config)`; Jacobian-support test
-- [ ] `strata.model.core.StrataCore`: input assembly, heads, constraints; output shape and positivity tests; determinism test
-- [ ] `strata.train.losses`: lat-weighted metric-aligned MSE, weighted BCE, (AMSE)
-- [ ] `strata.train.trainer`: Stage A (one-step), Stage B (rollout curriculum), EMA, checkpoints, `runs/` logging
-- [ ] `scripts/train.py` plus `configs/core_v1.yaml`; first dev model trained on 2005–2018
-- [ ] Engine integration: `NeuralTwin` (torch, 4 threads, inference mode); latency test < 1 s for 10 steps on CPU
+- [x] `strata.physics.ops`: sphere gradient, divergence, vorticity, moisture-flux convergence (analytic-field tests), semi-Lagrangian advection (constants preserved, exact one-cell shifts, displacement capped at 4 cells), all differentiable
+- [x] `strata.model.blocks`: ConvNeXt block, per-pixel LayerNorm (no global norms), FiLM, bounded U-Net; `receptive_field(config)` = 16 (network 11 + advection 4 + 1); Jacobian-support test (measured reach 15)
+- [x] `strata.model.core.StrataCore`: 73-channel input assembly, residual, rain and heavy-rain heads, soft clip, positivity; starts as persistence; deterministic; 1.25M params; 58 ms for 10 steps on 4 CPU threads
+- [x] `strata.train.losses`: lat-weighted metric-aligned MSE (exactly 1 at reference skill), lead boost ×2 at days 1/4/8, heavy-rain BCE (AMSE deferred to Phase 3, only if blur needs it)
+- [x] `strata.train.trainer`: Stage A (one-step), Stage B (rollout curriculum with input noise), event-aware sampling, EMA, best-EMA selection on 2019 validation, JSONL logging, export
+- [x] `scripts/train.py` (with `--bench`) plus `configs/core_v1.json`; the trainer saves the best checkpoint every epoch
+- [ ] First dev model trained on 2005–2018. **The first run was stopped after Stage A + K=2 to switch machines.** Best validation pooled skill was 0.163 (day 1 0.358, day 4 0.103, day 8 −0.049); the log is in `runs/keep/core_v1_partial_log.jsonl`. **Re-run the full schedule** (HANDOFF.md §8).
+- [x] Engine integration: `strata.engine.neural` (torch, 4 threads, inference mode, warm-up, `weights_only` load, self-contained state_dict); `load_twin` picks it up automatically; latency and shipped-model tests
 - [ ] Gate **G1** on the local replica (hard gate on every window and shock)
-- [ ] Export `artifacts/core.pt` plus `core.json` and the model card; scan now 15/15
+- [ ] Export `artifacts/core.pt` plus `core.json` and the model card (`scripts/make_model_card.py`); the scan reaches 15/15 and `tests/test_shipped_model.py` unskips
 
 ## Phase 3: Score maximisation (P1)
 

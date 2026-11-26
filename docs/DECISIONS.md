@@ -17,7 +17,7 @@ Each ADR records a choice, the alternatives considered, and the reason. Status: 
 ### ADR-002: Locally bounded receptive field per step (no spectral or global mixing)
 
 **Context.** FNO/AFNO/SFNO mix globally through FFTs, global attention mixes all tokens, and deep U-Nets reach a global receptive field within a single step.
-**Decision.** A Bounded U-Net (one downsampling level) with a theoretical per-step receptive-field radius R ≤ 12 cells, computed and unit-tested.
+**Decision.** A Bounded U-Net (one downsampling level) with a theoretical per-step receptive-field radius of 16 cells: 11 for the network plus at most 4 cells of capped advective displacement and 1 for interpolation. It is computed by `receptive_field(cfg)` and unit-tested via Jacobian support (measured reach: 15).
 **Why.** The causality score demands day-1 locality (≥ 60% of energy within 3 cells) and no teleportation (< 5% beyond 3 + 8(k+1) cells). Physically, daily-mean surface signals travel at most about 900 km/day. Architectural locality turns a scored property into a guarantee and acts as a strong regulariser for 17 years of data.
 **Trade-off.** Slow domain-scale modes must be carried across steps instead of within one step, which is acceptable for daily steps.
 
