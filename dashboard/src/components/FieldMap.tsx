@@ -120,7 +120,7 @@ export function FieldMap(props: Props) {
     ctx.beginPath();
     ctx.rect(f.x0, f.y0, f.w, f.h);
     ctx.clip();
-    ctx.fillStyle = "#121a38";
+    ctx.fillStyle = "#151515";
     ctx.fillRect(f.x0, f.y0, f.w, f.h);
     if (img.current) {
       ctx.imageSmoothingEnabled = true;
@@ -138,13 +138,13 @@ export function FieldMap(props: Props) {
         ctx.stroke();
       };
       ctx.lineJoin = "round";
-      ctx.strokeStyle = "rgba(220,227,242,0.16)";
+      ctx.strokeStyle = "rgba(255,255,255,0.15)";
       ctx.lineWidth = 0.6;
       o.states.forEach((s) => path(s.rings));
-      ctx.strokeStyle = "rgba(220,227,242,0.32)";
+      ctx.strokeStyle = "rgba(255,255,255,0.3)";
       ctx.lineWidth = 0.8;
       o.countries.filter((x) => !x.india).forEach((x) => path(x.rings));
-      ctx.strokeStyle = "rgba(236,241,252,0.85)";
+      ctx.strokeStyle = "rgba(245,245,245,0.85)";
       ctx.lineWidth = 1.3;
       o.countries.filter((x) => x.india).forEach((x) => path(x.rings));
     }

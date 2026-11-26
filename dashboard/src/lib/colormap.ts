@@ -35,12 +35,12 @@ export class Ramp {
 export const RAMPS = {
   thermal: new Ramp([[0, "#1B2A6B"], [0.25, "#2F6FA3"], [0.45, "#2BB3A8"], [0.6, "#E9E2C0"], [0.78, "#F2A531"], [1, "#C9352A"]]),
   // dry sinks into the panel colour; 10 mm/day (t ~ 0.29) is unmistakably teal; IMD heavy rain turns pale
-  rain: new Ramp([[0, "#141c3c"], [0.09, "#16284a"], [0.2, "#185463"], [0.32, "#1F8A8A"], [0.52, "#2BB3A8"], [0.75, "#9FE3D4"], [1, "#FFFFFF"]]),
-  wind: new Ramp([[0, "#101A3A"], [0.35, "#26507A"], [0.65, "#2BB3A8"], [1, "#E8F1FF"]]),
+  rain: new Ramp([[0, "#171717"], [0.09, "#1a2526"], [0.2, "#185463"], [0.32, "#1F8A8A"], [0.52, "#2BB3A8"], [0.75, "#9FE3D4"], [1, "#FFFFFF"]]),
+  wind: new Ramp([[0, "#171717"], [0.35, "#26507A"], [0.65, "#2BB3A8"], [1, "#E8F1FF"]]),
   pressure: new Ramp([[0, "#3B1F5E"], [0.35, "#2F4F8F"], [0.65, "#5FA8B8"], [1, "#E9E2C0"]]),
   moisture: new Ramp([[0, "#6B4A2B"], [0.3, "#A68A5B"], [0.55, "#2BB3A8"], [0.8, "#2F6FA3"], [1, "#1B2A6B"]]),
-  diverging: new Ramp([[0, "#5FE0D2"], [0.25, "#1F8A8A"], [0.5, "#18213F"], [0.75, "#C77F1F"], [1, "#FFC765"]]),
-  influence: new Ramp([[0, "#18213F"], [0.3, "#3A3F8F"], [0.6, "#B0569A"], [0.85, "#F2A531"], [1, "#FFF1C9"]]),
+  diverging: new Ramp([[0, "#5FE0D2"], [0.25, "#1F8A8A"], [0.5, "#1c1c1c"], [0.75, "#C77F1F"], [1, "#FFC765"]]),
+  influence: new Ramp([[0, "#1a1a1a"], [0.3, "#3A3F8F"], [0.6, "#B0569A"], [0.85, "#F2A531"], [1, "#FFF1C9"]]),
 };
 
 export interface Scale {

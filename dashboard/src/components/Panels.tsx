@@ -76,16 +76,16 @@ export function ImpactPanel({ delta, base }: { delta?: ImpactSummary; base?: Imp
   const windCluster = topBy(wind.clusters, "gwh", false);
   const basin = topBy(flood.basins, "risk", true);
   const rows = [
-    { key: "heat", worse: pd > 0, icon: "🌡", title: "Heat stress",
+    { key: "heat", worse: pd > 0, title: "Heat stress",
       text: Math.abs(pd) < 5e4 ? "no change in dangerous-heat exposure" : `${signed(pd / 1e6, 1)} M people-days of dangerous heat`,
       sub: undefined },
-    { key: "kharif", worse: wsi > 0, icon: "🌾", title: "Kharif water stress",
+    { key: "kharif", worse: wsi > 0, title: "Kharif water stress",
       text: `index ${signed(wsi * 100, 1)} points, rain ${signed(num(kh.rain_anomaly_pct), 0, "%")} vs normal`,
       sub: khRegion && Math.abs(num(khRegion.wsi)) > 0.005 ? `largest change: ${khRegion.label} ${signed(num(khRegion.wsi) * 100, 1)}` : undefined },
-    { key: "wind", worse: gwh < 0, icon: "💨", title: "Wind power",
+    { key: "wind", worse: gwh < 0, title: "Wind power",
       text: `${signed(gwh, 1)} GWh over 10 days (${signed(baseGwh ? (100 * gwh) / baseGwh : 0, 1, "%")})`,
       sub: windCluster && Math.abs(num(windCluster.gwh)) > 0.05 ? `largest change: ${windCluster.label} ${signed(num(windCluster.gwh), 1)} GWh` : undefined },
-    { key: "flood", worse: f3 > 0, icon: "🌊", title: "Flood risk",
+    { key: "flood", worse: f3 > 0, title: "Flood risk",
       text: `peak 3-day rain ${signed(f3, 0)} mm`,
       sub: basin && Math.abs(num(basin.risk)) > 0.005 ? `riskiest change: ${basin.label} basin ${signed(num(basin.risk), 2)}` : undefined },
   ];
@@ -95,9 +95,8 @@ export function ImpactPanel({ delta, base }: { delta?: ImpactSummary; base?: Imp
       <ul>
         {rows.map((r) => (
           <li key={r.key} className={r.worse ? "worse" : "better"}>
-            <span className="icon" aria-hidden>{r.icon}</span>
+            <span className="what">{r.title}</span>
             <div>
-              <span className="what">{r.title}</span>
               <span className="text">{r.text}</span>
               {r.sub && <span className="sub">{r.sub}</span>}
             </div>

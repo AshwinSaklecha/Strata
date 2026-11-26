@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { API_BASE } from "./api/client";
-import { ShockBar, Timeline, TopBar } from "./components/Controls";
+import { SubBar, Timeline, TopBar } from "./components/Controls";
 import { StoryBar } from "./components/Story";
 import { AdjointView, HindcastView, MultiverseView } from "./components/Views";
 import { useStudio } from "./state/store";
@@ -37,8 +37,8 @@ export default function App() {
           {!meta && <span className="alert-sub">Looking for the twin at {API_BASE}.</span>}
         </div>
       )}
+      <SubBar />
       <main>
-        {mode === "multiverse" && <ShockBar />}
         {mode === "multiverse" && <MultiverseView />}
         {mode === "adjoint" && <AdjointView />}
         {mode === "hindcast" && <HindcastView />}

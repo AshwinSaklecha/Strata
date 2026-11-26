@@ -33,7 +33,7 @@ function fmtDate(iso: string) {
 }
 
 export function TopBar() {
-  const { index, scenario, selectScenario, mode, setMode, view, setView, result, meta, busy } = useStudio();
+  const { index, scenario, selectScenario, mode, setMode, result, meta, busy } = useStudio();
   const groups = new Map<string, typeof index extends undefined ? never : NonNullable<typeof index>["scenarios"]>();
   index?.scenarios.forEach((s) => groups.set(s.category, [...(groups.get(s.category) ?? []), s]));
   return (
@@ -42,27 +42,24 @@ export function TopBar() {
         <span className="brand-name">Strata</span>
         <span className="brand-sub">Climate twin of India</span>
       </div>
-      <label className="scenario">
-        <span className="sr-only">Scenario</span>
-        <select value={scenario?.id ?? ""} onChange={(e) => selectScenario(e.target.value)}>
-          {[...groups.entries()].map(([cat, list]) => (
-            <optgroup key={cat} label={CATEGORY_LABEL[cat] ?? cat}>
-              {list.map((s) => (
-                <option key={s.id} value={s.id}>{`${s.label}, ${fmtDate(s.peak)}`}</option>
-              ))}
-            </optgroup>
+      <div className="topbar-center">
+        <label className="field">
+          <span className="sr-only">Scenario</span>
+          <select className="ctl scenario" value={scenario?.id ?? ""} onChange={(e) => selectScenario(e.target.value)}>
+            {[...groups.entries()].map(([cat, list]) => (
+              <optgroup key={cat} label={CATEGORY_LABEL[cat] ?? cat}>
+                {list.map((s) => (
+                  <option key={s.id} value={s.id}>{`${s.label}, ${fmtDate(s.peak)}`}</option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <nav className="seg" aria-label="Mode">
+          {MODES.map((m) => (
+            <button key={m.id} className={mode === m.id ? "on" : ""} onClick={() => setMode(m.id)} title={`Shortcut ${m.key}`}>{m.label}</button>
           ))}
-        </select>
-      </label>
-      <nav className="modes" aria-label="Mode">
-        {MODES.map((m) => (
-          <button key={m.id} className={mode === m.id ? "on" : ""} onClick={() => setMode(m.id)} title={`Shortcut ${m.key}`}>{m.label}</button>
-        ))}
-      </nav>
-      <div className="views" role="radiogroup" aria-label="Variable">
-        {VIEWS.map((v) => (
-          <button key={v.id} role="radio" aria-checked={view === v.id} className={view === v.id ? "on" : ""} onClick={() => setView(v.id)}>{v.label}</button>
-        ))}
+        </nav>
       </div>
       <div className={`status${busy ? " is-busy" : ""}`} title={meta?.model.name}>
         <span className="dot" />
@@ -70,6 +67,27 @@ export function TopBar() {
         {result && <span className="num">{result.ms.toFixed(0)} ms</span>}
       </div>
     </header>
+  );
+}
+
+/** One centred toolbar under the top bar: the variable to show, plus the shock tools in Multiverse mode. */
+export function SubBar() {
+  const { view, setView, mode } = useStudio();
+  if (mode === "adjoint")
+    return (
+      <div className="subbar">
+        <span className="subbar-hint">Choose an outcome below, then click the left map where it matters</span>
+      </div>
+    );
+  return (
+    <div className="subbar">
+      <div className="seg" role="radiogroup" aria-label="Variable">
+        {VIEWS.map((v) => (
+          <button key={v.id} role="radio" aria-checked={view === v.id} className={view === v.id ? "on" : ""} onClick={() => setView(v.id)}>{v.label}</button>
+        ))}
+      </div>
+      {mode === "multiverse" && <ShockTools />}
+    </div>
   );
 }
 
@@ -86,7 +104,7 @@ export function Timeline() {
   const date = scenario ? new Date(new Date(scenario.t0 + "T00:00:00Z").getTime() + (day + 1) * 86400000) : null;
   return (
     <div className="timeline">
-      <button className="play" onClick={() => setPlaying(!playing)} aria-label={playing ? "Pause" : "Play"}>{playing ? "❚❚" : "▶"}</button>
+      <button className="ctl play" onClick={() => setPlaying(!playing)}>{playing ? "Pause" : "Play"}</button>
       <div className="days">
         {Array.from({ length: 10 }, (_, k) => (
           <button key={k} className={k === day ? "on" : k < day ? "past" : ""} onClick={() => setDay(k)} aria-label={`Day ${k + 1}`}>
@@ -110,48 +128,53 @@ const BRUSH_CHANNELS: { id: Channel; label: string; unitAdd: string }[] = [
   { id: "msl", label: "Pressure", unitAdd: "Pa" },
 ];
 
-export function ShockBar() {
+function ShockTools() {
   const { meta, shock, setShock, brush, setBrush, result } = useStudio();
   const chan = BRUSH_CHANNELS.find((c) => c.id === brush.channel)!;
   const sigma = result?.branches[0]?.maxSigma ?? 0;
+  const official = meta?.presets.filter((p) => p.official) ?? [];
+  const more = meta?.presets.filter((p) => !p.official) ?? [];
+  const apply = (id: string) => {
+    const p = meta?.presets.find((x) => x.id === id);
+    if (p) setShock({ label: p.label, spec: p.spec, region: specRegion(p.spec, meta) });
+  };
+  const moreOn = more.find((p) => p.label === shock?.label);
   return (
-    <div className="shockbar">
-      <div className="presets">
-        {meta?.presets.map((p) => (
-          <button
-            key={p.id}
-            className={shock?.label === p.label ? "on" : ""}
-            title={p.description}
-            onClick={() => setShock({ label: p.label, spec: p.spec, region: specRegion(p.spec, meta) })}
-          >
+    <>
+      <span className="divider" aria-hidden />
+      <div className="group">
+        <span className="group-label">Shock</span>
+        {official.map((p) => (
+          <button key={p.id} className={`ctl${shock?.label === p.label ? " on" : ""}`} title={`${p.description}. One of the grader’s two official shocks.`} onClick={() => apply(p.id)}>
             {p.label}
-            {p.official && <span className="tag">grader</span>}
           </button>
         ))}
+        <select className={`ctl${moreOn ? " on" : ""}`} value={moreOn?.id ?? ""} onChange={(e) => e.target.value && apply(e.target.value)} aria-label="More shocks">
+          <option value="">More shocks</option>
+          {more.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+        </select>
       </div>
-      <div className="brush">
-        <span className="brush-hint">Or click the branch map to paint</span>
-        <select value={brush.channel} onChange={(e) => setBrush({ channel: e.target.value as Channel })} aria-label="Brush variable">
+      <span className="divider" aria-hidden />
+      <div className="group">
+        <span className="group-label">Paint</span>
+        <select className="ctl" value={brush.channel} onChange={(e) => setBrush({ channel: e.target.value as Channel })} aria-label="Brush variable">
           {BRUSH_CHANNELS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
         </select>
-        <select value={brush.op} onChange={(e) => setBrush({ op: e.target.value as "add" | "scale" })} aria-label="Brush mode">
-          <option value="add">add</option>
-          <option value="scale">scale %</option>
+        <select className="ctl" value={brush.op} onChange={(e) => setBrush({ op: e.target.value as "add" | "scale" })} aria-label="Brush mode">
+          <option value="add">Add</option>
+          <option value="scale">Scale %</option>
         </select>
-        <input type="number" value={brush.amount} step={brush.op === "scale" ? 5 : 0.5} onChange={(e) => setBrush({ amount: Number(e.target.value) })} aria-label="Amount" />
-        <span className="unit">{brush.op === "scale" ? "%" : chan.unitAdd}</span>
-        <label className="radius">
-          radius <input type="range" min={1} max={5} step={0.5} value={brush.radius} onChange={(e) => setBrush({ radius: Number(e.target.value) })} />
-          <span className="num">{brush.radius}°</span>
-        </label>
-      </div>
-      <div className="shock-now">
-        <span className="shock-label">{shock?.label ?? "No shock"}</span>
-        <span className={`ood ${sigma > 4 ? "far" : sigma > 2.5 ? "warn" : ""}`} title="Largest change, in standard deviations of that variable">
+        <div className="ctl amount">
+          <input type="number" value={brush.amount} step={brush.op === "scale" ? 5 : 0.5} onChange={(e) => setBrush({ amount: Number(e.target.value) })} aria-label="Amount" />
+          <span className="unit">{brush.op === "scale" ? "%" : chan.unitAdd}</span>
+        </div>
+        <select className="ctl" value={brush.radius} onChange={(e) => setBrush({ radius: Number(e.target.value) })} aria-label="Brush radius">
+          {[1, 1.5, 2, 2.5, 3, 4, 5].map((r) => <option key={r} value={r}>{`${r}° radius`}</option>)}
+        </select>
+        <span className={`ctl readout num${sigma > 4 ? " far" : sigma > 2.5 ? " warn" : ""}`} title="Largest change the shock makes, in standard deviations of that variable">
           {sigma.toFixed(1)}σ
         </span>
       </div>
-    </div>
+    </>
   );
 }
-
