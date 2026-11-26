@@ -1,6 +1,8 @@
 # CLAUDE.md: Strata project rules
 
-Strata is a Climate Digital Twin for Yugaantar DevForge Track 2 ("Multiverse of Monsoon"). Read `ARCHITECTURE.md` first, then `TODO.md` for the current phase.
+Strata is a Climate Digital Twin for Yugaantar DevForge Track 2 ("Multiverse of Monsoon").
+
+**New session? Read `HANDOFF.md` first.** It holds the context, findings, status, and next steps from earlier sessions. Then read `ARCHITECTURE.md`, then `TODO.md` for the current phase.
 
 ## Non-negotiable compliance rules (the organiser repo scanner punishes these)
 
