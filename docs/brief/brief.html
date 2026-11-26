@@ -87,7 +87,7 @@
       <p>Strata-Core steps one day at a time from the last three days (diagram above). Every layer is spatially local, so the per-step
       receptive field is fixed by design (16 cells, Jacobian-tested); there is no spectral or global attention mixing.
       <b>Ablations</b> (same suite, short schedule): rollout training is decisive (one-step only: 48.5/70 projected; with rollouts: 67.0);
-      calibration adds 0.6 points and the safety net 0.9; the physics features did <i>not</i> change skill measurably (0.180 pooled
+      the metric-aligned loss adds 11 per-lead points over plain MSE; shrinking the receptive field to 9 or 6 cells costs skill without improving causality; calibration adds 0.6 points and the safety net 0.9; the physics features did <i>not</i> change skill measurably (0.180 pooled
       with and without), so we keep them for interpretability, not for score.</p>
 
       <h2>Training</h2>

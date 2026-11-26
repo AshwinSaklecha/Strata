@@ -11,6 +11,10 @@ and the null shock on each, plus 100 random windows (stress). Development models
 | 1 | Strata-Core, one-step training only | short | 0.108 | 0.030 | -0.052 | 9.1 | 12.38 | 20/20 | 0.095 | 48.5 / 29.0 |
 | 2- | Strata-Core without physics features (rollout trained) | short | 0.180 | 0.111 | 0.094 | 10.0 | 13.69 | 20/20 | 0.133 | 67.8 / 65.6 |
 | 3s | Strata-Core with physics features + rollout training | short | 0.180 | 0.107 | 0.092 | 10.0 | 13.12 | 20/20 | 0.129 | 67.0 / 63.6 |
+| 4- | row 3s with plain z-scored MSE instead of metric-aligned weights | short | 0.138 | 0.058 | 0.098 | 10.0 | 13.50 | 20/20 | 0.113 | 68.2 / 52.8 |
+| 6a | row 3s with receptive field 12 cells (9 network + 3 advection) | short | 0.178 | 0.107 | 0.094 | 9.9 | 13.12 | 20/20 | 0.128 | 67.1 / 63.8 |
+| 6b | row 3s with receptive field 9 cells (7 + 2; fewer blocks) | short | 0.158 | 0.088 | 0.067 | 10.0 | 13.12 | 20/20 | 0.131 | 63.1 / 55.1 |
+| 6c | row 3s with receptive field 6 cells (5 + 1; fewer blocks, no advection) | short | 0.147 | 0.073 | 0.101 | 10.0 | 13.31 | 20/20 | 0.118 | 68.3 / 56.6 |
 | 3 | Strata-Core, full schedule (no calibration) | full | 0.176 | 0.103 | 0.096 | 9.9 | 13.88 | 20/20 | 0.146 | 68.2 / 64.0 |
 | 5 | + CSI rain calibration (shipped recipe) | full | 0.175 | 0.103 | 0.110 | 9.9 | 13.88 | 20/20 | 0.145 | 68.8 / 64.5 |
 | 5- | shipped recipe without the 4σ safety net | full | 0.175 | 0.103 | 0.110 | 9.9 | 12.94 | 15/20 | 0.145 | 67.9 / 63.6 |
@@ -19,10 +23,12 @@ and the null shock on each, plus 100 random windows (stress). Development models
 
 * **Multi-step rollout training is the decisive choice**: one-step training only (row 1) projects 48.5 / 29.0; adding the
   K = 2 → 4 rollout curriculum (row 3s) gives 67.0 / 63.6, with day-4 and day-8 skill turning positive.
-* **Physics features add no measurable skill at this data scale**: with and without them (rows 3s and 2−) give the same
-  pooled skill (0.180), and the run without them is marginally ahead on per-lead skill and causality. One seed, ten event windows
-  (90% CI on pooled skill about ±0.04), so the difference is within noise. The network appears to learn transport from the three
-  input days; the features stay because they are cheap, interpretable and harmless, not because they earn points.
+* **The metric-aligned loss matters** (row 4−): plain z-scored MSE drops pooled skill from 0.180 to 0.138 and per-lead
+  skill from 0.107 to 0.058 (63.6 → 52.8 per-lead points). Pooled points look similar only because both clear the 0.12 bar.
+* **A 16-cell receptive field is justified** (rows 6a–6c): 12 cells ties (0.178), 9 and 6 cells lose skill (0.158, 0.147)
+  without improving causality (13.1–13.3 in every run). The fading-response misses are not a receptive-field problem.
+  The smaller-field runs also have fewer blocks, so capacity and reach are confounded.
+* **Physics features add no measurable skill at this data scale**: rows 3s and 2− give the same pooled skill (0.180). One
+  seed, ten event windows (90% CI on pooled skill about ±0.04). They stay because they are cheap and interpretable.
 * **Rain calibration** (row 3 → 5) lifts CSI skill from 0.096 to 0.110, over the 0.10 full-marks bar: +0.6 points.
 * **The 4σ branch safety net** (row 5 → 5−) keeps all 20 official-shock tests stable (15/20 without it, up to 9.1σ): +0.9 points.
-* Not run yet: plain-MSE loss (row 4) and the receptive-field sweep (row 6).
