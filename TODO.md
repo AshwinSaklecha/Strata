@@ -98,7 +98,8 @@ Stress suite (100 random windows): pooled 0.145, per-lead 0.110 (27.5/30), CSI 0
 - [x] P1 Strata-Ens: B-matrix EOFs of 1-day errors (32 modes, 41% of variance), γ capped at 3 (one day of change; day-4 spread/skill 0.43: initial-state uncertainty only), `/v1/ensemble`
 - [x] P1 Impact Lens: heat, kharif, wind, flood with coarse in-code geography (ADR-016); `/v1/impact`; map outlines via `scripts/build_geo.py`
 - [x] P2 Adjoint Lab: `/v1/sensitivity` (finite-difference and causality tests), influence cone, `/v1/inverse` (no SSE stream yet)
-- [ ] P2 Balanced shocks (B-matrix regression completion), vortex stamp (cyclone seed)
+- [x] P2 Vortex stamp: `{"shape": "vortex"}` cyclone seed (balanced low, moist core, zero beyond 4 radii) + "Cyclone seed" preset
+- [ ] P2 Balanced shocks (B-matrix regression completion)
 - [ ] P2 Diagnostics: power spectra per lead (blur-o-meter), drift meter, long free-run stability (365 days)
 - [ ] P3 4D-Var-lite observation nudging
 - [ ] P3 Strata-Gen (CRPS stochastic core)
@@ -123,9 +124,9 @@ Stress suite (100 random windows): pooled 0.145, per-lead 0.110 (27.5/30), CSI 0
 
 ## Phase 6: Submission (P0)
 
-- [ ] README: train and run instructions, architecture diagram, results table, scenario-pack note
-- [ ] 2-page brief PDF. Page 1: model design, drift and blur prevention, failure modes. Page 2: visualisation and impact.
-- [ ] Gate **G4**: clean clone, fresh venv with only the sandbox libraries, `docker run --network none`, validator, scan 15/15
+- [x] README: train and run instructions, Studio, scenario-pack note (results live in TODO and the brief)
+- [x] 2-page brief PDF (`docs/brief/Strata_brief.pdf`, source `brief.html`, rendered by headless Chrome). Page 1: model design, drift and blur prevention, failure modes, held-out results. Page 2: Studio, adjoint lab, Impact Lens. Refresh figures/numbers if the shipped model changes
+- [ ] Gate **G4**: clean clone on a read-only copy + kit validator **passed** (neural core, all checks); scan 15/15 **passed**; still to do: `docker run --network none` with only the sandbox libraries (needs Docker Desktop running)
 - [ ] Demo rehearsal ×3 with timer; record the fallback video
 - [ ] Freeze: final commit before the deadline, tag `submission`
 
