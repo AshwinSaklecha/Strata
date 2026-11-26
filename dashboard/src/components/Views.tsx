@@ -161,7 +161,7 @@ export function AdjointView() {
 
 // ------------------------------------------------------------------ Hindcast
 /** Blur-o-meter: spatial power spectra of forecast and truth on the chosen day, and the day-8 variance ratio. */
-function BlurMeter({ fc, obs, fc8, obs8, unit, day }: { fc: Float32Array; obs: Float32Array; fc8: Float32Array; obs8: Float32Array; unit: string; day: number }) {
+function BlurMeter({ fc, obs, fc8, obs8, day }: { fc: Float32Array; obs: Float32Array; fc8: Float32Array; obs8: Float32Array; day: number }) {
   const sF = radialSpectrum(fc), sO = radialSpectrum(obs);
   const ratio8 = varianceRatio(fc8, obs8);
   const all = [...sF, ...sO].filter((v, k) => k > 0 && v > 0);
@@ -229,7 +229,7 @@ export function HindcastView() {
       </div>
       <div className="panels hindcast">
         {result && data && fc && obs && (
-          <BlurMeter fc={fc} obs={obs} fc8={viewField(result.base.data, 7, view)} obs8={viewField(data, 10, view)} unit={unit} day={day} />
+          <BlurMeter fc={fc} obs={obs} fc8={viewField(result.base.data, 7, view)} obs8={viewField(data, 10, view)} day={day} />
         )}
         <section className="panel wide">
           <h2>Error by lead day <span className="h-sub">latitude-weighted RMSE, {unit}; lower is better</span></h2>
