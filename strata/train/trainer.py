@@ -16,6 +16,7 @@ from typing import Optional
 
 import numpy as np
 import torch
+from torch.utils.checkpoint import checkpoint
 
 from ..core.climatology import HarmonicClimatology
 from ..core.grid import lat_weights
@@ -53,6 +54,9 @@ class TrainConfig:
     device: str = "auto"
     iters_per_epoch: Optional[int] = None
     max_minutes: Optional[float] = None
+    grad_ckpt_min_k: int = 8  # recompute each step in backward for K >= this (BPTT memory); 0 = never
+    select: str = "best"       # "best": keep the best validation snapshot; "last": export the final weights (refit)
+    final_source: str = "ema"  # for select="last": "ema" or "raw"
 
     @classmethod
     def from_dict(cls, d: dict) -> "TrainConfig":
@@ -72,6 +76,19 @@ def pick_device(name: str) -> torch.device:
     if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
         return torch.device("mps")
     return torch.device("cpu")
+
+
+def rollout_checkpointed(model: StrataCore, init: torch.Tensor, theta0: torch.Tensor, steps: int):
+    """Same result as model.rollout, but each step's activations are recomputed during backward instead of stored.
+    Memory for K-step backprop drops from K steps of U-Net activations to about one, for ~30% more compute."""
+    hist = init
+    outs, logits = [], []
+    for k in range(1, steps + 1):
+        nxt, lg = checkpoint(model.step, hist, theta0 + TWO_PI * k / 365.0, use_reentrant=False)
+        outs.append(nxt)
+        logits.append(lg)
+        hist = torch.cat([hist[:, 1:], nxt[:, None]], dim=1)
+    return torch.stack(outs, dim=1), torch.stack(logits, dim=1)
 
 
 class EMA:
@@ -131,6 +148,15 @@ class Trainer:
         win = self.data[idx]                                    # [B, 3 + k, 6, H, W]
         return win[:, :3], win[:, 3:], self.thetas[s + 2]
 
+    def use_checkpointing(self, k: int) -> bool:
+        return self.cfg.grad_ckpt_min_k > 0 and k >= self.cfg.grad_ckpt_min_k
+
+    def rollout(self, x: torch.Tensor, th: torch.Tensor, k: int):
+        """Training rollout: gradient-checkpointed for long K, plain otherwise (identical maths)."""
+        if self.use_checkpointing(k):
+            return rollout_checkpointed(self.model, x, th, k)
+        return self.model.rollout(x, th, k)
+
     def _out_of_time(self) -> bool:
         return self.cfg.max_minutes is not None and (time.time() - self.t_start) / 60.0 > self.cfg.max_minutes
 
@@ -153,7 +179,7 @@ class Trainer:
                 if cfg.input_noise > 0 and k > 1:
                     x = x + torch.randn_like(x) * std * cfg.input_noise
                     x = torch.cat([x[:, :, :1], x[:, :, 1:2].clamp_min(0), x[:, :, 2:5], x[:, :, 5:].clamp_min(0)], dim=2)
-                out, logits = self.model.rollout(x, th, k)
+                out, logits = self.rollout(x, th, k)
                 loss, parts = self.loss(out, logits, y)
                 self.opt.zero_grad(set_to_none=True)
                 loss.backward()
@@ -164,18 +190,34 @@ class Trainer:
                 self.iter += 1
                 step_in_stage += 1
             val = self.validate(self.ema.model)
+            raw = self.validate(self.model)
             rec = {"stage": tag, "k": k, "epoch": epoch, "iter": self.iter, "train_loss": float(np.mean(losses)),
-                   "lr": self.opt.param_groups[0]["lr"], "sec": round(time.time() - t0, 1), **val}
+                   "lr": self.opt.param_groups[0]["lr"], "sec": round(time.time() - t0, 1), **val,
+                   **{f"raw_{kk}": v for kk, v in raw.items()}}
             self.history.append(rec)
             with open(self.out_dir / "log.jsonl", "a") as f:
                 f.write(json.dumps(rec) + "\n")
-            if val["ss_pooled"] > self.best["ss_pooled"]:
-                self.best = {**val, "stage": tag, "epoch": epoch}
-                self.best_state = {kk: v.detach().cpu().clone() for kk, v in self.ema.model.state_dict().items()}
+            if cfg.select == "last":  # refit: always track the latest weights of the chosen source
+                src_model = self.model if cfg.final_source == "raw" else self.ema.model
+                cand = raw if cfg.final_source == "raw" else val
+                self.best = {**cand, "stage": tag, "epoch": epoch, "source": cfg.final_source}
+                self.best_state = {kk: v.detach().cpu().clone() for kk, v in src_model.state_dict().items()}
+                self.export(self.out_dir / "checkpoint")
+                self.log(f"[{tag} e{epoch}] loss {rec['train_loss']:.4f} | (in-sample) ema {val['ss_pooled']:.4f} "
+                         f"raw {raw['ss_pooled']:.4f} | {rec['sec']}s")
+                if self._out_of_time():
+                    return
+                continue
+            # EMA lags short rollout stages, so the raw weights can be better there: keep whichever wins
+            source, cand, src_model = max((("ema", val, self.ema.model), ("raw", raw, self.model)),
+                                          key=lambda t: t[1]["ss_pooled"])
+            if cand["ss_pooled"] > self.best["ss_pooled"]:
+                self.best = {**cand, "stage": tag, "epoch": epoch, "source": source}
+                self.best_state = {kk: v.detach().cpu().clone() for kk, v in src_model.state_dict().items()}
                 self.export(self.out_dir / "checkpoint")  # a stopped run keeps its best weights
             self.log(f"[{tag} e{epoch}] loss {rec['train_loss']:.4f} | val ss_pooled {val['ss_pooled']:.4f} "
                      f"per-lead {val['ss_per_lead']:.4f} d1/d4/d8 {val['ss_d1']:.3f}/{val['ss_d4']:.3f}/{val['ss_d8']:.3f} "
-                     f"| {rec['sec']}s")
+                     f"| raw {raw['ss_pooled']:.4f} d8 {raw['ss_d8']:.3f} | {rec['sec']}s")
             if self._out_of_time():
                 return
 

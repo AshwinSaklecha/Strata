@@ -78,6 +78,41 @@ def test_model_can_fit_a_batch(setup):
     assert float(val.detach()) < 0.8 * first
 
 
+def test_checkpointed_rollout_matches_plain_outputs_and_grads(setup):
+    """Gradient checkpointing (memory for long BPTT rollouts) must not change outputs or gradients."""
+    from strata.train.trainer import rollout_checkpointed
+
+    arc, clim, stats, ts = setup
+    torch.manual_seed(0)
+    m = StrataCore(CoreConfig.from_dict(TINY), stats.mean, stats.std, ts["sigma_delta"], clim.coeffs, arc.static)
+    s = np.arange(50, 52)
+    x = torch.tensor(np.stack([arc.data[i:i + 3] for i in s]))
+    th = torch.tensor(arc.thetas[s + 2], dtype=torch.float32)
+    grads = []
+    for fn in (m.rollout, lambda a, b, k: rollout_checkpointed(m, a, b, k)):
+        m.zero_grad()
+        out, lg = fn(x, th, 4)
+        (out[:, :, 0].mean() + out[:, :, 1].mean() + lg.mean()).backward()
+        grads.append((out.detach(), lg.detach(), [p.grad.clone() for p in m.parameters() if p.grad is not None]))
+    (o1, l1, g1), (o2, l2, g2) = grads
+    torch.testing.assert_close(o1, o2)
+    torch.testing.assert_close(l1, l2)
+    assert len(g1) == len(g2) > 0
+    for a, b in zip(g1, g2):
+        torch.testing.assert_close(a, b, rtol=1e-4, atol=1e-6)
+
+
+def test_trainer_uses_checkpointing_from_threshold(setup, tmp_path):
+    arc, clim, stats, ts = setup
+    cfg = TrainConfig(name="ck", model=TINY, train_years=(2001, 2002), val_years=(2003, 2003), batch=2,
+                      stage_a_epochs=0, stage_b=[], device="cpu", grad_ckpt_min_k=4)
+    tr = Trainer(cfg, arc, clim, stats, ts, tmp_path, log=lambda *_: None)
+    assert not tr.use_checkpointing(2) and tr.use_checkpointing(4) and tr.use_checkpointing(10)
+    x, y, th = tr._batch(tr.sampler.sample(2, tr.rng), 4)
+    out, lg = tr.rollout(x, th, 4)
+    assert out.shape == y.shape and lg.shape == (2, 4, 32, 36)
+
+
 # ---------------------------------------------------------------- trainer + export + engine loader
 @pytest.fixture(scope="module")
 def trained(setup, tmp_path_factory):
@@ -101,6 +136,31 @@ def test_trainer_runs_both_stages_and_logs(trained):
     assert np.isfinite(summary["best_val"]["ss_pooled"])
     lines = (tr.out_dir / "log.jsonl").read_text().strip().splitlines()
     assert len(lines) == len(tr.history)
+
+
+def test_trainer_validates_raw_and_ema_and_keeps_the_better(trained):
+    tr, summary, _ = trained
+    assert all("raw_ss_pooled" in h for h in tr.history)
+    best_seen = max(max(h["ss_pooled"], h["raw_ss_pooled"]) for h in tr.history)
+    assert summary["best_val"]["source"] in ("ema", "raw")
+    assert summary["best_val"]["ss_pooled"] == pytest.approx(best_seen)
+
+
+@pytest.mark.parametrize("source", ["raw", "ema"])
+def test_refit_mode_exports_the_final_weights(setup, tmp_path, source):
+    """Final refit (no held-out year): export the end-of-schedule weights from the chosen source, not a val pick."""
+    arc, clim, stats, ts = setup
+    cfg = TrainConfig(name="refit", model=TINY, train_years=(2001, 2003), val_years=(2003, 2003), batch=2,
+                      stage_a_epochs=2, stage_b=[], iters_per_epoch=2, val_stride=60, device="cpu", warmup_iters=1,
+                      select="last", final_source=source)
+    tr = Trainer(cfg, arc, clim, stats, ts, tmp_path, log=lambda *_: None)
+    summary = tr.fit()
+    final = (tr.model if source == "raw" else tr.ema.model).state_dict()
+    exported = tr.best_model().state_dict()
+    for k, v in final.items():
+        torch.testing.assert_close(exported[k].cpu(), v.detach().cpu())
+    assert summary["best_val"]["source"] == source and summary["best_val"]["stage"] == "A"
+    assert summary["best_val"]["epoch"] == 1
 
 
 def test_best_checkpoint_saved_during_training(trained):

@@ -38,7 +38,7 @@ def bench(tr: Trainer, n: int) -> None:
         for i in range(n + 2):
             t0 = time.time()
             x, y, th = tr._batch(tr.sampler.sample(tr.cfg.batch, tr.rng), k)
-            out, lg = tr.model.rollout(x, th, k)
+            out, lg = tr.rollout(x, th, k)
             loss, _ = tr.loss(out, lg, y)
             tr.opt.zero_grad()
             loss.backward()

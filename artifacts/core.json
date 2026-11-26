@@ -1,0 +1,48 @@
+{
+ "name": "strata-core-core_v1",
+ "version": 1,
+ "model": {
+  "c0": 96,
+  "c1": 192,
+  "n_a": 2,
+  "n_b": 2,
+  "n_c": 2,
+  "k_full": 3,
+  "k_half": 3,
+  "embed_ch": 16,
+  "adv_max_cells": 4.0,
+  "adv_alpha_init": 1.0,
+  "clip_sigma": 8.0
+ },
+ "params": 1247146,
+ "network_receptive_field": 11,
+ "receptive_field": 16,
+ "train_years": [
+  2005,
+  2018
+ ],
+ "val_years": [
+  2019,
+  2019
+ ],
+ "best_val": {
+  "ss_pooled": 0.20309142768383026,
+  "ss_per_lead": 0.16942629218101501,
+  "ss_d1": 0.3496187925338745,
+  "ss_d4": 0.12933674454689026,
+  "ss_d8": 0.029323359951376915,
+  "ss_channels": [
+   0.23319077491760254,
+   0.13346797227859497,
+   0.21850156784057617,
+   0.19931495189666748,
+   0.19364339113235474,
+   0.24042987823486328
+  ],
+  "stage": "B10",
+  "epoch": 0,
+  "source": "raw"
+ },
+ "iters": 4770,
+ "threads": 4
+}
