@@ -4,6 +4,8 @@ Yugaantar DevForge, Track 2: **Multiverse of Monsoon**.
 
 Strata rolls India's atmosphere forward day by day: 2 m temperature, rain, 10 m wind, sea-level pressure, and column water vapour on a 32×36 grid of 1° cells. It also branches alternate universes from localised shocks, like a warmer Bay of Bengal or a weaker monsoon wind. A compact, physics-aware neural core runs on CPU in milliseconds. **Multiverse Studio** is a live dashboard where you paint a shock and watch it ripple across India, with causality diagnostics, uncertainty, adjoint sensitivity, and impact lenses.
 
+**Project brief (2-page PDF): [docs/brief/Strata_brief.pdf](docs/brief/Strata_brief.pdf).** Ablations: [docs/ABLATIONS.md](docs/ABLATIONS.md).
+
 > Status: see [TODO.md](TODO.md) for progress, [HANDOFF.md](HANDOFF.md) for the latest state, and [ARCHITECTURE.md](ARCHITECTURE.md) for the design.
 
 ## Quick start
