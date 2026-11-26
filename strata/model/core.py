@@ -43,6 +43,7 @@ class CoreConfig:
     adv_max_cells: float = 4.0
     adv_alpha_init: float = 1.0
     clip_sigma: float = 8.0
+    physics: bool = True  # ablation switch: False feeds zeros in place of the physics features (same layout)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -147,6 +148,8 @@ class StrataCore(nn.Module):
             P.ddy(msl, g) * 1e3,
             torch.sqrt(u * u + v * v + 1e-6) / 5.0,
         ], dim=1)], dim=1)                                                              # 9
+        if not self.cfg.physics:
+            phys = torch.zeros_like(phys)
         cal = self._cond(theta_next)[:, :2, None, None].expand(-1, -1, *x_t.shape[-2:])  # 2
         stat = self.static_feats[None].expand(b, -1, -1, -1).to(x_t.dtype)               # 7
         emb = self.embed[None].expand(b, -1, -1, -1).to(x_t.dtype)                       # embed_ch

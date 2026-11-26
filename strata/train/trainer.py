@@ -57,6 +57,7 @@ class TrainConfig:
     grad_ckpt_min_k: int = 8  # recompute each step in backward for K >= this (BPTT memory); 0 = never
     select: str = "best"       # "best": keep the best validation snapshot; "last": export the final weights (refit)
     final_source: str = "ema"  # for select="last": "ema" or "raw"
+    save_stage_a: bool = False # also export the best end-of-Stage-A weights to <out>/stage_a (ablation: one-step only)
 
     @classmethod
     def from_dict(cls, d: dict) -> "TrainConfig":
@@ -250,6 +251,8 @@ class Trainer:
     def fit(self) -> dict:
         cfg = self.cfg
         self.train_stage("A", 1, cfg.stage_a_epochs, cfg.lr)
+        if cfg.save_stage_a:
+            self.export(self.out_dir / "stage_a")  # best weights so far are all from Stage A
         for k, epochs, lr in cfg.stage_b:
             if self._out_of_time():
                 break

@@ -39,6 +39,8 @@ def main(argv=None) -> int:
     ap.add_argument("--random", type=int, default=100, help="size of the random stress suite (0 = skip)")
     ap.add_argument("--name", default="eval")
     ap.add_argument("--out", default=None, help="output dir (default runs/<name>)")
+    ap.add_argument("--no-calibration", action="store_true", help="ablation: switch the rain calibration off")
+    ap.add_argument("--no-safety-net", action="store_true", help="ablation: switch the 4-sigma branch safety net off")
     a = ap.parse_args(argv)
     t_start = time.time()
 
@@ -47,6 +49,15 @@ def main(argv=None) -> int:
         print(f"missing {art}: run  python scripts/build_artifacts.py --last-year 2018 --out {art}")
         return 2
     twin = load_twin(art)
+    if a.no_calibration:
+        from strata.engine.calibration import RainCalibration
+
+        twin.calibration = RainCalibration.identity()
+    if a.no_safety_net:
+        import strata.engine.twin as T
+
+        _orig = T.limit_response
+        T.limit_response = lambda base, branch, std, limit=None: _orig(base, branch, std, 1e9)
     arc = load_archive(a.data)
     std = Stats.from_json(art / "stats.json").std
     ty = tuple(a.test_years)
@@ -71,7 +82,8 @@ def main(argv=None) -> int:
         print(GR.format_report(report["stress"]))
 
     report["config"] = {"artifacts": str(art), "test_years": list(ty), "clim_years": a.clim_years, "random": a.random,
-                        "twin": twin.name, "seconds": round(time.time() - t_start, 1)}
+                        "twin": twin.name, "seconds": round(time.time() - t_start, 1),
+                        "calibration": not a.no_calibration and twin.calibration.active, "safety_net": not a.no_safety_net}
     out = Path(a.out) if a.out else ROOT / "runs" / a.name
     out.mkdir(parents=True, exist_ok=True)
     (out / "grader_report.json").write_text(json.dumps(GR.to_jsonable(report), indent=1, allow_nan=False))

@@ -84,7 +84,8 @@ Stress suite (100 random windows): pooled 0.145, per-lead 0.110 (27.5/30), CSI 0
 
 ## Phase 3: Score maximisation (P1)
 
-- [ ] **Deferred (team decision):** ablation ladder rows 1, 2, 4 and the receptive-field sweep need retraining (short-schedule plan: ~1.5 h GPU). Free rows already measured: baselines, rollout curve (val 0.158 → 0.203), calibration on/off, safety net on/off (causality 12.94 → 13.88)
+- [x] Ablation pieces A, B, C (`docs/ABLATIONS.md`, `scripts/ablation_table.py`): rollout training decisive (48.5 → 67.0 projected), physics features no measurable gain (0.180 pooled both ways), calibration +0.6, safety net +0.9
+- [ ] Remaining ablation pieces (optional): D plain-MSE loss, F1–F3 receptive field 6/9/12 (short schedule, ~25 min each, `configs/abl_*.json` pattern)
 - [ ] Event-aware sampling, input-noise, and rollout-length tuning
 - [x] `strata.engine.calibration` + `scripts/calibrate.py`: CSI-aware rain thresholds per lead, tuned on 2019 with the kit's metrics (val CSI skill 0.080 → 0.105, RMSE skill unchanged)
 - [x] Stability: branch-relative safety net (ADR-014), 4σ soft limit; all 20 official-shock tests stable (max 3.9σ; without it 5/20 fail, up to 9.1σ)

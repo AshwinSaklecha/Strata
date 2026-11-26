@@ -123,3 +123,27 @@ def test_default_size_and_cpu_latency():
         m.rollout(x, torch.tensor([1.0]), 10)
         dt = time.perf_counter() - t0
     assert dt < 1.0, dt
+
+
+def test_physics_flag_zeroes_the_physics_features():
+    """Ablation switch: physics=False keeps the input layout but feeds zeros where the physics features were."""
+    import numpy as np
+    import torch
+
+    from strata.model.core import N_PHYS_FEATS, CoreConfig, StrataCore
+
+    rng = np.random.default_rng(0)
+    mean = np.array([295, 4, 2, 1, 100500, 35], "f4")
+    std = np.array([13, 7, 3, 2.4, 600, 20], "f4")
+    clim = np.zeros((3, 6, 32, 36), "f4")
+    clim[0] = mean[:, None, None]
+    static = np.stack([np.ones((32, 36)), np.zeros((32, 36))]).astype("f4")
+    hist = torch.tensor(mean[None, None, :, None, None] + rng.normal(size=(1, 3, 6, 32, 36)) * std[None, None, :, None, None], dtype=torch.float32)
+    th = torch.tensor([1.0])
+    tiny = {"c0": 16, "c1": 32, "n_a": 1, "n_b": 1, "n_c": 1, "embed_ch": 4}
+    start = 18 + 3 + 6 + 12
+    on = StrataCore(CoreConfig.from_dict(tiny), mean, std, [1, 5, 1, 1, 200, 3.5], clim, static).features(hist, th)
+    off = StrataCore(CoreConfig.from_dict({**tiny, "physics": False}), mean, std, [1, 5, 1, 1, 200, 3.5], clim, static).features(hist, th)
+    assert on.shape == off.shape
+    assert off[:, start:start + N_PHYS_FEATS].abs().max() == 0 and on[:, start:start + N_PHYS_FEATS].abs().max() > 0
+    torch.testing.assert_close(on[:, :start], off[:, :start])

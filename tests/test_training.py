@@ -198,3 +198,14 @@ def test_engine_loads_exported_core_and_matches_trainer(trained, tiny_artifacts,
         ref, _ = tr.best_model().cpu().rollout(torch.tensor(init[None]), torch.tensor([float(np.arctan2(*doy) % (2 * np.pi))]), 10)
     np.testing.assert_allclose(out, np.clip(ref[0].numpy(), out.min(), out.max()), rtol=1e-4, atol=1e-3)
     assert twin.core.last_p_heavy.shape == (10, 32, 36)
+
+
+def test_stage_a_checkpoint_is_saved_when_asked(setup, tmp_path):
+    arc, clim, stats, ts = setup
+    cfg = TrainConfig(name="sa", model=TINY, train_years=(2001, 2002), val_years=(2003, 2003), batch=2, stage_a_epochs=1,
+                      stage_b=[[2, 1, 3e-4]], iters_per_epoch=2, val_stride=60, device="cpu", warmup_iters=1,
+                      save_stage_a=True)
+    tr = Trainer(cfg, arc, clim, stats, ts, tmp_path, log=lambda *_: None)
+    tr.fit()
+    d = tmp_path / "stage_a"
+    assert (d / "core.pt").is_file() and json.loads((d / "core.json").read_text())["best_val"]["stage"] == "A"
