@@ -25,6 +25,7 @@ Response:
 
 * `init_states` are 3 consecutive days, oldest first. `doy_sincos` refers to the **last** input day. `rollout[k]` is day k+1.
 * `perturbation` is a physical delta added to `init_states[-1]` before simulating. `null` and all-zeros produce identical output (tested).
+* **Branch safety net (ADR-014):** with a non-zero perturbation the twin also runs the unperturbed base and returns `base + 4σ·tanh((branch − base)/4σ)` per cell and channel, so no shock response can exceed 4σ (near-identity below 1σ).
 * Arrays may also arrive as `{"b64": ..., "shape": [...]}` (little-endian float32). We accept them, but always answer with lists.
 * `steps` ∈ [1, 60]. Anything else returns `422`.
 
@@ -64,7 +65,11 @@ A base plus N branches in **one batched rollout**:
 ```
 Response: `base` rollout, and per branch the rollout, `diff`, `causality` (the certificate, §4) and `impact` deltas.
 
-### `POST /v1/ensemble`
+### `POST /v1/ensemble` (implemented)
+Implemented request: `{"init_states", "doy_sincos", "steps", "members": 1..64, "seed", "shock" | "perturbation", "format"}`.
+Response: `mean`, `std`, `p10`, `p50`, `p90` (`[steps, 6, 32, 36]`), `p_heavy_rain` (`[steps, 32, 36]`, P(tp > 10)), `members`, `gamma`.
+Members start from `x0 + γ·σ·Σ z_k √λ_k e_k` (B-matrix EOFs of 1-day errors, `artifacts/bmatrix.npz`), γ = 3 (initial-state uncertainty only).
+409 if no B-matrix is shipped. The original design sketch follows.
 ```json
 {"init_states": ..., "doy_sincos": ..., "steps": 10, "members": 32, "seed": 7, "shock": null,
  "stats": ["mean", "std", "quantiles", "exceedance"], "thresholds": {"tp": [10, 64.5, 115.6]}, "spaghetti": 8}
@@ -107,8 +112,9 @@ A shock is a list of components, summed into one `[6,32,36]` delta added to the 
    "channel": "tcwv",   "op": "scale", "amount": 0.15},         // +15 % of the current field
   {"shape": "mask",     "mask": [32][36] in [0,1],              // painted in the Studio
    "channel": "u10",    "op": "scale", "amount": -0.4},
-  {"shape": "vortex",   "lat": 14.0, "lon": 88.0, "radius_deg": 3.0,
-   "amount": 15.0}                                              // max tangential wind (m/s); adds the balanced msl low and moisture
+  {"shape": "vortex",   "lat": 14.0, "lon": 88.0, "radius_deg": 2.0,
+   "amount": 15.0}                                              // max tangential wind (m/s, <= 60); radius in [0.5, 6]; adds the
+                                                                // gradient-wind balanced msl low and +10% tcwv in the core; zero beyond 4 radii
  ],
  "balanced": false}                                             // true: add B-matrix-consistent increments in the other channels
 ```
@@ -130,3 +136,17 @@ A shock is a list of components, summed into one `[6,32,36]` delta added to the 
 ```
 
 It mirrors `monsoon_r1.scoring.causality_checks` (parity-tested), plus extra physics readouts: the response-front radius per day and the implied propagation speed.
+
+---
+
+## 5. Implemented engine responses (summary)
+
+| Endpoint | Status codes | Notes |
+|---|---|---|
+| `/v1/multiverse` | 200, 422 | ≤ 8 branches; each branch has `rollout`, `diff`, `causality`, `impact`, `impact_delta`, `p_heavy`, `perturbation_max_sigma`, `raw_response_max_sigma` (before the safety net) |
+| `/v1/impact` | 200, 422 | From a `rollout` or from `init_states` (+ shock); lenses ⊆ heat, kharif, wind, flood |
+| `/v1/sensitivity` | 200, 409, 422 | 409 when the statistical fallback is live (no adjoint) |
+| `/v1/inverse` | 200, 409, 422 | Goal `relative`, `absolute` or `delta`; control region + channels, `max_sigma` ≤ 5 |
+| `/v1/ensemble` | 200, 409, 422 | 409 without `artifacts/bmatrix.npz` |
+
+Studio deep links: `?scenario=<id>&mode=multiverse|adjoint|hindcast&view=t2m|tp|wind|msl|tcwv&day=1..10&shock=<preset>&probe=lat,lon&target=lat,lon&tday=1..10&design=<factor>&api=http://host:port`.

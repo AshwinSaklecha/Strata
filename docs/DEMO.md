@@ -2,6 +2,11 @@
 
 ## 1. Five-minute story (Story Mode drives the Studio)
 
+Press **S** in the Studio to start, **N** for the next beat, **B** to go back, **Esc** to leave. Each beat sets the scenario, shock, mode and
+view itself and shows the presenter line with numbers computed live (`dashboard/src/components/Story.tsx`). The implemented beats are:
+hook (monsoon onset, wind), skill (Hindcast on a cyclone), branch (warm Bay of Bengal on extreme rain), your turn (brush), run it backwards
+(Mumbai day-5 rain, "Double it"), impacts (monsoon stall), close. The table below is the original script.
+
 | t | Beat | What we show | Line |
 |---|---|---|---|
 | 0:00 | **Hook** | Wind particles flowing over India; the Prime rollout plays 10 days | "This is India's atmosphere, simulated day by day by a 2-million-parameter twin on a laptop CPU in 40 milliseconds." |
@@ -24,7 +29,8 @@
 
 ## 3. Fallbacks
 
-* Everything runs offline on the demo laptop: the server plus the Studio (`npm run preview`).
+* Everything runs offline on the demo laptop: the server plus the Studio (`npm run build && npm run preview`; fonts are bundled).
+* Deep links jump straight to a beat if Story Mode is not wanted (see docs/API.md §5).
 * There is a pre-recorded 5-minute video of Story Mode in case hardware fails.
 * There is a static export of key frames in the brief.
 * If the neural core fails to load, the Statistical Twin keeps the Studio alive (and `/health` says so honestly).
