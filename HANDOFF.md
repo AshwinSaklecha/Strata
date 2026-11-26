@@ -17,7 +17,7 @@ GitHub: `https://github.com/AshwinSaklecha/Strata` (branch `main`). Collaborator
   * Best validation (2019) pooled skill **0.203** (day 1 0.350, day 4 0.129, day 8 +0.029). Log: `runs/keep/core_v1_log.jsonl`.
   * **Gate G1 on unseen 2020–21 (kit scoring): 68.8/70 pooled, 64.5/70 per-lead** (baseline 38.2 / 23.5): RMSE 30/30 pooled (0.175) and 25.7/30 per-lead (0.103), CSI 15/15 (0.110), blur 9.9/10, causality 13.88/15, hard gate passes on every window. Report: `runs/keep/core_v1_eval/grader_report.json`, table in `TODO.md`.
   * Kit repo scan **15/15, zero flags**. 253 fast tests (0 skipped), e2e 2/2, eval 3/3. `/simulate` over HTTP 136 ms (shocked 300–470 ms).
-* **Phase 3: mostly done.** CSI-aware rain calibration (`strata/engine/calibration.py`, `scripts/calibrate.py`), branch-relative 4σ safety net (ADR-014). **Final refit on 2005–2021 was training** at the end of this session (`configs/core_v1_refit.json`, log `runs/core_v1_refit.out`, export `runs/core_v1_refit/export/`). **Ablations deferred by team decision** (see TODO).
+* **Phase 3: mostly done.** CSI-aware rain calibration (`strata/engine/calibration.py`, `scripts/calibrate.py`), branch-relative 4σ safety net (ADR-014). **Final refit on 2005–2021 is shipped** in `artifacts/` (`strata-core-core_v1_refit`, end-of-schedule EMA; log `runs/keep/core_v1_refit_log.jsonl`; in-sample sanity replica 69.4/70). Held-out claims use the dev model's G1. **Ablations deferred by team decision** (see TODO).
 * **Phase 4: P1 done, P2 partly.** `/v1/meta|climatology|simulate|multiverse|impact|ensemble|sensitivity|inverse` (`strata/api/v1.py`), Impact Lens (`strata/impact/`), Adjoint Lab (`strata/engine/adjoint.py`), Strata-Ens (`strata/engine/ensemble.py`). Left: balanced/vortex shocks, blur-o-meter, 4D-Var-lite.
 * **Phase 5: P1 and most P2 done.** Multiverse Studio in `dashboard/` (Vite + React + TS + Zustand, Canvas2D): Multiverse, Adjoint lab, Hindcast, Story mode, wind particles, ensemble band. See README "Multiverse Studio".
 * **Phase 6: not started** (brief PDF, clean-machine offline gate G4, demo rehearsal, freeze).
@@ -97,12 +97,12 @@ Full detail is in `docs/SCORING.md`.
 
 ## 8. What to do next
 
-1. **Finish the refit** (if `runs/core_v1_refit/export/core.pt` exists, it finished; otherwise re-run
+1. ~~Finish the refit~~ (done) (if `runs/core_v1_refit/export/core.pt` exists, it finished; otherwise re-run
    `.venv/bin/python scripts/train.py --config configs/core_v1_refit.json > runs/core_v1_refit.out 2>&1`, about 75 min).
-2. For the refit export: copy the **dev-tuned** `calibration.json` (tuned out-of-sample on 2019; tuning on 2019–21 would be in-sample for the refit), then
+2. ~~For the refit export~~ (done): copy the **dev-tuned** `calibration.json` (tuned out-of-sample on 2019; tuning on 2019–21 would be in-sample for the refit), then
    `scripts/fit_ensemble.py --artifacts runs/core_v1_refit/export --eof-years 2005 2021 --val-years 2019 2021` (γ capped at 3),
    and `scripts/evaluate.py --artifacts runs/core_v1_refit/export --name core_v1_refit_eval` (2020–21 is now in-sample: a sanity check only, the honest held-out numbers are the dev model's G1).
-3. Copy `core.pt`, `core.json`, `calibration.json`, `bmatrix.npz` into `artifacts/`, re-run `make_model_card.py`, `pytest`, `-m e2e`, `-m eval`. Commit.
+3. ~~Copy `core.pt`~~ (done):, `core.json`, `calibration.json`, `bmatrix.npz` into `artifacts/`, re-run `make_model_card.py`, `pytest`, `-m e2e`, `-m eval`. Commit.
 4. Phase 6: 2-page brief (numbers from the G1 report, figures from the Studio via headless Chrome, see §11), clean-machine offline test (fresh venv with only the sandbox libraries, `serve.py`, kit validator, scan), freeze.
 5. Optional: Phase 4/5 polish (vortex preset, rain variance restoration for the 0.39 blur ratio), ablations (short-schedule plan in TODO).
 

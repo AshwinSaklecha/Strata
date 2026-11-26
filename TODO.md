@@ -89,7 +89,7 @@ Stress suite (100 random windows): pooled 0.145, per-lead 0.110 (27.5/30), CSI 0
 - [x] `strata.engine.calibration` + `scripts/calibrate.py`: CSI-aware rain thresholds per lead, tuned on 2019 with the kit's metrics (val CSI skill 0.080 → 0.105, RMSE skill unchanged)
 - [x] Stability: branch-relative safety net (ADR-014), 4σ soft limit; all 20 official-shock tests stable (max 3.9σ; without it 5/20 fail, up to 9.1σ)
 - [ ] Rain day-8 variance ratio 0.39 on event windows (needs 0.40): conditional variance restoration (worth ~0.04 pts)
-- [ ] Final refit on 2005–2021 (`configs/core_v1_refit.json`, `select="last"`, EMA): **training**; then reuse the dev-tuned calibration, refit the B-matrix, replica sanity, export, freeze
+- [x] Final refit on 2005–2021 (`configs/core_v1_refit.json`, end-of-schedule EMA, 76 min) **shipped** with the dev-tuned calibration and a refit B-matrix (γ 3, spread/skill 0.51). In-sample replica sanity: 69.4/70, all shocks stable, causality 14.44, rain blur 0.42 (`runs/keep/core_v1_refit_eval`)
 - [ ] Gate **G2**
 
 ## Phase 4: Engine extensions (P1/P2)
