@@ -108,6 +108,29 @@ Day-8 variance ratio of climatology: all days `[1.02, 0.55, 0.73, 0.74, 0.90, 0.
 
 ---
 
+### 5.1 Replica results for the statistical twin (Phase 1)
+
+`python scripts/evaluate.py --artifacts runs/dev_artifacts --name baseline` (artifacts fitted on 2005–2018, test 2020–21, climatology reference 2005–2019). The full report is in `runs/keep/baseline/grader_report.json`.
+
+Event windows found by the data-driven finder (no date tables):
+
+| Category | 2020 | 2021 |
+|---|---|---|
+| Western disturbance | peak 13 Jan | 5 Jan |
+| Monsoon onset | 29 May (IMD: 1 Jun) | 3 Jun (IMD: 3 Jun) |
+| Cyclone | 19 May (Amphan, landfall 20 May) | 25 May (Yaas, landfall 26 May) |
+| Heatwave | 25 May (Churu 50 °C, 26 May) | 30 Jun (late-June north-India heat) |
+| Heavy rain | 4 Aug (Mumbai extreme rain) | 10 Sep |
+
+| Suite | SS pooled (pts) | SS per-lead (pts) | CSI skill (pts) | Blur | Causality | Auto total, pooled / per-lead |
+|---|---|---|---|---|---|---|
+| Events (10, all shocks) | 0.059 (14.8) | −0.036 (0) | 0.016 (2.5) | 9.8 | 11.25 | **38.2 / 23.5** of 70 |
+| Stress (100 random) | 0.065 (16.2) | −0.006 (0) | 0.002 (0.3) | 10.0 | n/a | 26.5 / 10.3 (no shocks) |
+
+* **Causality.** The diffusion-only spread is non-zero, localised (near fraction 1.00) and stable (max z ≤ 1.35), but it never "propagates": outside energy at days 4–8 does not grow enough. The neural core needs genuine advective transport.
+* **Rain blur in event windows.** The day-8 variance ratio for rain is 0.34, below 0.40.
+* **Onset detector.** Tuned against IMD Kerala onset dates 2005–2021: mean absolute error 3.1 days, no misses. The validation dates live only in a scratch script, never in the repo.
+
 ## 6. Score-risk register
 
 | Risk | Likelihood | Impact | Mitigation |

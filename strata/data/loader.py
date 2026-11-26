@@ -18,6 +18,7 @@ class Archive:
     doy: np.ndarray       # [N] int, 1-based day of year (the API's convention for doy_sincos)
     thetas: np.ndarray    # [N] float64 day-of-year angle
     static: np.ndarray    # [2, 32, 36] land-sea mask, orography (m)
+    dates: np.ndarray     # [N] int yyyymmdd (training side only: reporting and the kit climatology reference)
 
     def select_years(self, first: int, last: int) -> np.ndarray:
         return (self.years >= first) & (self.years <= last)
@@ -38,4 +39,6 @@ def load_archive(path=DEFAULT_PATH) -> Archive:
     if len(gaps) and not np.all(gaps == 1):
         raise ValueError("archive days are not consecutive")
     doy = np.asarray(t.dayofyear, dtype=int)
-    return Archive(data=data, years=np.asarray(t.year, dtype=int), doy=doy, thetas=np.asarray(doy_to_angle(doy)), static=static)
+    dates = np.asarray(t.year * 10000 + t.month * 100 + t.day, dtype=int)
+    return Archive(data=data, years=np.asarray(t.year, dtype=int), doy=doy, thetas=np.asarray(doy_to_angle(doy)),
+                   static=static, dates=dates)

@@ -31,12 +31,30 @@ Legend: **P0** must ship to qualify · **P1** needed to win the desk review · *
 
 ## Phase 1: Data and evaluation harness (P0)
 
-- [ ] `strata.data.dataset`: memory-mapped arrays, year splits, window sampler (history 3 + K future), extremeness score
-- [ ] `strata.data.events`: data-driven event finder (onset, heavy rain, heatwave, cyclone, western disturbance) over any year range
-- [ ] `strata.eval.grader`: local replica using `monsoon_r1.scoring`; both aggregations; shocks; null; validity; bootstrap CI; JSON report
-- [ ] `scripts/evaluate.py`: evaluates any twin (baseline or neural) and prints the projected Stage-1 table
-- [ ] Baseline report for the Statistical Twin committed to `runs/baseline/` (sanity: beats persistence at day 4)
-- [ ] Metric-aligned weights `w[c, k]` and tendency σ_Δ computed on train, saved for training
+- [x] `strata.data.dataset`: year splits, windows, weighted window sampler (history 3 + K future), extremeness score (the archive is only 172 MB, so it is held in RAM; no memory-mapping needed)
+- [x] `strata.data.regions` + `strata.data.events`: data-driven event finder (onset, heavy rain, heatwave, cyclone, western disturbance) over any year range, tested on planted synthetic events
+- [x] `strata.eval.grader`: local replica using `monsoon_r1.scoring`; both aggregations; shocks; null; validity; bootstrap CI; strict-JSON report; text table
+- [x] `scripts/evaluate.py`: evaluates any twin (baseline or neural). It runs an event suite (with all shocks plus null on every window) and a 100-window random stress suite, and prints the projected Stage-1 table
+- [x] Baseline report for the Statistical Twin in `runs/keep/baseline/grader_report.json`: beats persistence at day 4 (SS 0.198, 90% of windows)
+- [x] Metric-aligned weights `w[c, k]` and tendency σ_Δ computed on train, written to `train_stats.json` by `scripts/build_artifacts.py`
+- [x] Onset detector validated against IMD Kerala onset dates 2005–2021: mean absolute error 3.1 days, 0 misses (validation script kept out of the repo, so no date table)
+- [x] Real-data `eval` tests: 10 event windows found in 2020–21; the statistical twin clears the hard gate; the replica stays in its documented band
+
+**Gate G-P1: PASSED.** 154 fast tests (1 skipped until weights exist), 2 e2e and 3 eval tests green. Baseline projection on the event suite (dev artifacts fitted on 2005–2018, tested on 2020–21):
+
+| Part | Pooled | Per-lead |
+|---|---|---|
+| RMSE skill | 0.059 → 14.8/30 | −0.036 → 0/30 |
+| CSI skill | 0.016 → 2.5/15 | |
+| Anti-blur | 9.8/10 (rain day-8 ratio only 0.34) | |
+| Causality | 11.25/15 (non-zero, localised, stable all pass; **propagates fails on every shock**) | |
+| **Projected auto points** | **38.2/70** | **23.5/70** |
+
+**What Phase 2 must beat:**
+* Roughly double the pooled skill, and make per-lead skill positive (it needs a real gain at day 1).
+* Real heavy-rain skill.
+* Rain variance at day 8.
+* A shock response that spreads outward (diffusion alone does not).
 
 ## Phase 2: Strata-Core v1 (P0, then P1)
 

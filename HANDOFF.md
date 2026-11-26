@@ -12,8 +12,12 @@ GitHub: `https://github.com/AshwinSaklecha/Strata` (branch `main`). Collaborator
 
 ## 2. Status
 
-* **Phase 0 (Foundation): DONE and pushed.** Docs, the contract server, the statistical fallback twin, compliance tests. 128 tests pass, 1 is skipped until neural weights exist, and 2 e2e tests pass. The kit's schema validator reports "all checks passed" against our server, at about 0.02 s per call.
-* **Next: Phase 1** (data and evaluation harness), then **Phase 2** (the Strata-Core neural model). Detailed plan in §8 and `TODO.md`.
+* **Phase 0 (Foundation): DONE.** Docs, the contract server, the statistical fallback twin, compliance tests. The kit's schema validator reports "all checks passed" against our server, at about 0.02 s per call.
+* **Phase 1 (data and evaluation harness): DONE.**
+  * Pieces: `strata/data/{dataset,events,regions,train_stats}.py`, `strata/eval/grader.py`, `scripts/evaluate.py`.
+  * Tests: 154 fast tests (1 skipped), 2 e2e and 3 real-data `eval` tests pass.
+  * Baseline projection for the statistical twin on hidden-suite-like windows: **38.2/70** auto points under the pooled reading, 23.5/70 per-lead. Breakdown in `TODO.md` (Gate G-P1) and `docs/SCORING.md` §5.1.
+* **Next: Phase 2** (the Strata-Core neural model). Detailed plan in §8 and `TODO.md`.
 * `/health` currently reports `model_name: "strata-statistical-v1"` (the fallback twin). The neural core does not exist yet.
 
 ## 3. Setting up the new machine
@@ -27,7 +31,7 @@ python3 -m venv .venv
 
 * **The dataset is NOT in git, on purpose** (the grader penalises `.nc` files in the repo). Get `india_climate_train.nc` (about 123 MB) from the organiser kit's Releases page or from a teammate. Put it at **`data/india_climate_train.nc`**. Verify with `shasum -a 256` against `kit/SHA256SUMS.txt` (`f37bdbd0…`).
 * With data present: `.venv/bin/python scripts/build_artifacts.py` rebuilds `artifacts/` (it is already committed, so this is only needed if you change the fit).
-* Tests: `.venv/bin/python -m pytest` (fast) · `-m e2e` (boots `serve.py`, runs the kit validator) · `-m eval` (later: needs data and weights).
+* Tests: `.venv/bin/python -m pytest` (fast) · `-m e2e` (boots `serve.py`, runs the kit validator) · `-m eval` (real-data gates; needs `data/`).
 * Manual check: `.venv/bin/python serve.py --port 8000`, then `.venv/bin/python -m monsoon_r1.schema_validator http://localhost:8000`.
 * The kit's source (scoring, contract, repo_scan, validator, template server) is inside the wheel. To read it: `unzip -o kit/monsoon_r1_kit-1.0.0-py3-none-any.whl -d /tmp/kit && ls /tmp/kit/monsoon_r1`. **`scoring.py` and `repo_scan.py` are the ground truth for everything below.**
 
@@ -91,16 +95,12 @@ Full detail is in `docs/SCORING.md`.
 
 ## 8. What to do next (concrete)
 
-**Phase 1: evaluation harness** (TDD, training side, may import the kit):
-1. `strata/data/dataset.py`: year splits, a window sampler (3 history days + K future days), and an extremeness score for event-aware sampling.
-2. `strata/data/events.py`: a data-driven event finder for any year range:
-   * onset: the first sustained jump in Kerala-box rain after mid-May;
-   * heavy rain: maximum area with rain > 64.5 mm in June–September;
-   * heatwave: maximum north-India t2m anomaly in April–June;
-   * cyclone: minimum msl anomaly over the Bay or Arabian Sea;
-   * western disturbance: maximum north-west-India rain in December–February.
-3. `strata/eval/grader.py`: the local grader replica. It calls the twin in-process (**never put the string `/simulate` in eval code**) and scores with `monsoon_r1.scoring`, using the kit's `stats.climatology` as the climatology reference. It reports pooled and per-lead skill, CSI skill, blur, causality for both shocks, null, validity, and bootstrap CI.
-4. `scripts/evaluate.py`, plus a baseline report (expect about 16.6/30 pooled RMSE points for the statistical twin).
+**Phase 1 is done.** Use the harness like this:
+* `python scripts/build_artifacts.py --last-year 2018 --out runs/dev_artifacts` builds dev artifacts (train years only; `runs/` is gitignored, so rebuild them on a new machine, about 5 s).
+* `python scripts/evaluate.py --artifacts runs/dev_artifacts --name <run>` produces the projected Stage-1 table plus `runs/<run>/grader_report.json`. Any twin works: `load_twin` picks the neural core automatically once `core.pt` and `core.json` are in the artifacts dir.
+* `pytest -m eval` runs the real-data gates.
+* `artifacts/train_stats.json` (and the dev copy) holds `sigma_delta` (tendency scale per channel) and `loss_weights[k][c] = 1/min(MSE_persist, MSE_clim)`. The weights apply to physical-unit MSE. Use them in the Phase 2 loss.
+* Baseline to beat: `runs/keep/baseline/grader_report.json` (38.2/70 pooled). The statistical twin **fails "propagates" on every shock** and has rain blur 0.34 in event windows. The neural core must fix both, and must make per-lead skill positive.
 
 **Phase 2: Strata-Core** (needs torch):
 * `strata/physics/ops.py` (sphere gradient, divergence, vorticity, semi-Lagrangian advection, all tested against analytic fields);

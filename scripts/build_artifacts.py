@@ -3,11 +3,13 @@
   python scripts/build_artifacts.py                       # fit on 2005-2021 (submission)
   python scripts/build_artifacts.py --last-year 2018 --out runs/dev_artifacts   (dev: keep 2019-21 unseen)
 
-Writes stats.json (organiser values), clim_harmonics.npy, static.npy, damping.json.
+Writes stats.json (organiser values), clim_harmonics.npy, static.npy, damping.json and train_stats.json
+(tendency sigma and metric-aligned loss weights for training).
 """
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import time
 from pathlib import Path
@@ -22,6 +24,7 @@ from strata.core.normalize import Stats  # noqa: E402
 from strata.data.loader import DEFAULT_PATH, load_archive  # noqa: E402
 from strata.engine.artifacts import write_artifacts  # noqa: E402
 from strata.data.baselines import fit_damping  # noqa: E402
+from strata.data.train_stats import compute_train_stats  # noqa: E402
 
 
 def main(argv=None) -> int:
@@ -52,6 +55,13 @@ def main(argv=None) -> int:
 
     write_artifacts(Path(a.out), stats=Stats.from_json(a.stats), clim=clim, static=arc.static,
                     damping={"kappa": a.kappa, "r": r, "years": [a.first_year, a.last_year], "harmonics": a.harmonics})
+
+    ts = compute_train_stats(arc, (a.first_year, a.last_year), clim, max_lead=10)
+    (Path(a.out) / "train_stats.json").write_text(json.dumps(ts, indent=1))
+    print("sigma_delta:", np.round(ts["sigma_delta"], 3).tolist())
+    # weights apply to physical-unit MSE; shown here as the effective weight on z-scored MSE (w * std^2), lead-1 mean = 1
+    w = np.asarray(ts["loss_weights"]) * np.asarray(Stats.from_json(a.stats).std, "f8") ** 2
+    print("effective z-unit loss weights (leads 1/4/8):", [np.round(w[k - 1] / w[0].mean(), 2).tolist() for k in (1, 4, 8)])
     print(f"wrote {a.out} in {time.time() - t0:.1f}s")
     return 0
 
