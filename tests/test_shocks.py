@@ -105,3 +105,36 @@ def test_apply_clamps_to_physical(state):
     pert[5] = -1000.0
     out = apply_perturbation(state, pert)
     assert out[2, 1].min() >= 0.0 and out[2, 5].min() >= 0.0
+
+
+def test_vortex_seed_is_a_local_balanced_cyclone():
+    """{"shape": "vortex"}: cyclonic winds peaking near `amount`, a pressure low at the centre, a moist core, and exactly
+    zero beyond four radii (so the seed stays local)."""
+    import torch
+
+    from strata.physics import ops as P
+
+    last = np.zeros((6, 32, 36), "f4")
+    last[5] = 50.0
+    d = build_shock({"components": [{"shape": "vortex", "lat": 15.0, "lon": 88.0, "radius_deg": 2.0, "amount": 15.0}]}, last)
+    speed = np.hypot(d[2], d[3])
+    assert 12.0 < speed.max() <= 15.0 + 1e-3
+    g = P.SphereGrid(G.LAT, G.LON)
+    vort = P.vorticity(torch.tensor(d[2])[None], torch.tensor(d[3])[None], g)[0].numpy()
+    i, j = int(np.argmin(np.abs(G.LAT - 15.0))), int(np.argmin(np.abs(G.LON - 88.0)))
+    assert vort[i, j] > 0                                     # counterclockwise in the northern hemisphere
+    assert d[4][i, j] == d[4].min() < -300                    # a real low (Pa) at the centre
+    assert d[5][i, j] > 0 and d[0].max() == d[1].max() == 0   # moist core; no temperature or rain change
+    far = G.distance_deg(15.0, 88.0) > 4 * 2.0
+    assert np.abs(d[:, far]).max() == 0.0
+    assert np.isfinite(d).all()
+
+
+@pytest.mark.parametrize("bad", [
+    {"shape": "vortex", "lat": 15.0, "lon": 88.0, "radius_deg": 0.0, "amount": 15.0},
+    {"shape": "vortex", "lat": 15.0, "lon": 88.0, "radius_deg": 2.0, "amount": 200.0},
+    {"shape": "vortex", "lon": 88.0, "amount": 15.0},
+])
+def test_vortex_seed_validates_inputs(bad):
+    with pytest.raises(ValueError):
+        build_shock({"components": [bad]}, np.zeros((6, 32, 36), "f4"))

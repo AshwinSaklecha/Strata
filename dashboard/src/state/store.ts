@@ -78,12 +78,14 @@ export function specRegion(spec: ShockSpec, meta?: Meta): Uint8Array {
   const m = new Uint8Array(CELLS);
   for (const c of spec.components) {
     if (c.shape === "box") boxRegion(c.box as number[]).forEach((v, k) => (m[k] |= v));
-    if (c.shape === "gaussian") {
+    if (c.shape === "gaussian" || c.shape === "vortex") {
+      // support radius mirrors the server: Gaussians are cut at 3 radii, vortex seeds at 4
       const lat = c.lat as number, lon = c.lon as number, r = (c.radius_deg as number) ?? 2;
+      const reach = (c.shape === "vortex" ? 4 : 3) * r;
       const cos = Math.cos((lat * Math.PI) / 180);
       for (let i = 0; i < NLAT; i++)
         for (let j = 0; j < NLON; j++)
-          if (Math.hypot(LAT0 + i - lat, (LON0 + j - lon) * cos) <= 3 * r) m[i * NLON + j] = 1;
+          if (Math.hypot(LAT0 + i - lat, (LON0 + j - lon) * cos) <= reach) m[i * NLON + j] = 1;
     }
   }
   return m;
@@ -123,6 +125,8 @@ export const useStudio = create<State>((set, get) => ({
       const view = q.get("view");
       if (view && ["t2m", "tp", "wind", "msl", "tcwv"].includes(view)) set({ view: view as View });
       if (q.get("tday")) set({ adjDay: Math.max(1, Math.min(10, Number(q.get("tday")))) });
+      const preset = meta.presets.find((p) => p.id === q.get("shock"));
+      if (preset) set({ shock: { label: preset.label, spec: preset.spec, region: specRegion(preset.spec, meta) } });
       await get().selectScenario(first.id);
       if (q.get("day")) get().setDay(Number(q.get("day")) - 1);
       const pr = q.get("probe")?.split(",").map(Number);

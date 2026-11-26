@@ -60,6 +60,9 @@ PRESETS = [
      "spec": {"components": [
          {"shape": "gaussian", "lat": 15.0, "lon": 70.0, "radius_deg": 3.0, "channel": "tcwv", "op": "scale", "amount": 0.2},
          {"shape": "gaussian", "lat": 15.0, "lon": 70.0, "radius_deg": 3.0, "channel": "u10", "op": "add", "amount": 2.0}]}},
+    {"id": "cyclone_seed", "label": "Cyclone seed", "official": False,
+     "description": "A balanced cyclonic vortex (15 m/s winds, its pressure low and a moist core) in the Bay of Bengal",
+     "spec": {"components": [{"shape": "vortex", "lat": 14.0, "lon": 88.0, "radius_deg": 2.0, "amount": 15.0}]}},
     {"id": "dry_intrusion", "label": "Dry-air intrusion", "official": False,
      "description": "-25% water vapour over central India",
      "spec": {"components": [
