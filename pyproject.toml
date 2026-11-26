@@ -1,0 +1,15 @@
+[project]
+name = "strata"
+version = "0.1.0"
+description = "Strata: a physics-aware Climate Digital Twin of the Indian monsoon (Yugaantar DevForge Track 2)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -m 'not e2e and not eval'"
+markers = [
+    "model: neural-model tests (seconds)",
+    "e2e: boots serve.py in a subprocess and runs the kit validator",
+    "eval: local grader replica on real data and trained weights",
+]
+filterwarnings = ["ignore::DeprecationWarning"]

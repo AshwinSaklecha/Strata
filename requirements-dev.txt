@@ -1,0 +1,10 @@
+-r requirements.txt
+# training / evaluation / tests
+scipy
+pandas
+xarray
+netCDF4
+pytest
+httpx
+requests
+./kit/monsoon_r1_kit-1.0.0-py3-none-any.whl

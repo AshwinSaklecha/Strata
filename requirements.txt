@@ -1,0 +1,5 @@
+# Runtime (serve.py). Everything here exists in the organiser sandbox; do not add anything else.
+numpy
+torch
+fastapi
+uvicorn

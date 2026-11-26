@@ -1,0 +1,29 @@
+# data never goes in git (repo scan penalises climate data files)
+# anchored to the repo root: strata/data/ is code and must be committed
+/data/
+*.nc
+*.nc4
+*.grib
+*.grib2
+*.zarr
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# training runs (reports we want to keep are copied to docs/ or runs/keep/)
+runs/*
+!runs/keep/
+
+# dashboard
+dashboard/node_modules/
+dashboard/dist/
+
+# os / editor
+.DS_Store
+.vscode/
+.idea/
