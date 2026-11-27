@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Strata demo deck</title>
+<style>
+@font-face { font-family: Mukta; font-weight: 400; src: url("../../dashboard/node_modules/@fontsource/mukta/files/mukta-latin-400-normal.woff2"); }
+@font-face { font-family: Mukta; font-weight: 500; src: url("../../dashboard/node_modules/@fontsource/mukta/files/mukta-latin-500-normal.woff2"); }
+@font-face { font-family: Mukta; font-weight: 700; src: url("../../dashboard/node_modules/@fontsource/mukta/files/mukta-latin-700-normal.woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; src: url("../../dashboard/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 600; src: url("../../dashboard/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff2"); }
+@page { size: 1920px 1080px; margin: 0; }
+html, body { margin: 0; background: #0E0E0E; }
+:root {
+  --night: #0E0E0E;
+  --cloud: #181818;
+  --rule: #2E2E2E;
+  --mist: #EDEDED;
+  --mist2: #A0A0A0;
+  --teal: #2BB3A8;
+  --saffron: #F2A531;
+  --paper: #F3F3F3;
+  --ink: #161616;
+  --ink2: #555555;
+}
+body { font-family: 'Mukta', Arial, sans-serif; color: var(--mist); }
+section { padding: 128px; background: var(--night); color: var(--mist); display: flex; flex-direction: column; gap: 40px; box-sizing: border-box; }
+section.paper { background: var(--paper); color: var(--ink); }
+h1 { font-size: 200px; font-weight: 700; line-height: 1; margin: 0; letter-spacing: -4px; }
+h2 { font-size: 72px; font-weight: 700; line-height: 1.05; margin: 0; }
+h3 { font-size: 40px; font-weight: 700; line-height: 1.15; margin: 0; }
+p { font-size: 32px; line-height: 1.35; margin: 0; }
+.kicker { font-size: 28px; color: var(--teal); font-weight: 500; }
+.paper .kicker { color: #1F7F78; }
+.lede { font-size: 48px; line-height: 1.2; color: var(--mist); max-width: 1400px; }
+.soft { color: var(--mist2); }
+.paper .soft { color: var(--ink2); }
+.mono { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+.small { font-size: 24px; }
+.row { display: flex; gap: 32px; }
+.grow { flex: 1; }
+.card { background: var(--cloud); border-radius: 20px; padding: 40px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+.card.teal { border-top: 6px solid var(--teal); }
+.card.saffron { border-top: 6px solid var(--saffron); }
+.stat { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.stat .big { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 72px; font-weight: 600; color: var(--saffron); line-height: 1; }
+.stat .big.teal { color: var(--teal); }
+.stat .label { font-size: 28px; color: var(--mist2); }
+.box { background: var(--cloud); border: 2px solid var(--rule); border-radius: 18px; padding: 32px; display: flex; flex-direction: column; gap: 10px; }
+.box p { font-size: 26px; color: var(--mist2); }
+.box h3 { font-size: 34px; color: var(--mist); }
+.shot { border-radius: 16px; object-fit: contain; background: #0B0B0B; }
+.fact { display: flex; gap: 20px; align-items: flex-start; }
+.fact x-icon { width: 44px; height: 44px; color: var(--teal); flex: none; }
+.fact p { font-size: 30px; }
+.foot { position: absolute; left: 128px; bottom: 56px; width: 1664px; font-size: 24px; color: var(--mist2); }
+.paper .foot { color: var(--ink2); }
+.who { position: absolute; right: 128px; top: 64px; font-size: 24px; color: var(--mist2); }
+.paper .who { color: var(--ink2); }
+table { font-size: 30px; width: 100%; color: var(--ink); }
+th, td { text-align: left; }
+.hero-num { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 180px; font-weight: 600; line-height: 1; color: #B86E12; }
+.rise { animation: rise 600ms ease-out both; }
+.d1 { animation-delay: 120ms; }
+.d2 { animation-delay: 240ms; }
+.d3 { animation-delay: 360ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+section { width: 1920px; height: 1080px; position: relative; overflow: hidden; break-after: page; }
+section:last-of-type { break-after: auto; }
+.rise { animation: none !important; }
+.dot { width: 18px; height: 18px; border-radius: 50%; background: var(--teal); flex: none; margin-top: 12px; }
+.arrow { font-size: 56px; color: var(--teal); line-height: 1; }
+</style></head><body>
+<section id="cover" data-transition="fade" style="justify-content:space-between;">
+<div style="display:flex; flex-direction:column; gap:28px;">
+<p class="kicker">Yugaantar DevForge, Track 2: Multiverse of Monsoon</p>
+<h1>Strata</h1>
+<p class="lede">A causal, differentiable digital twin of India’s monsoon</p>
+</div>
+<div class="row">
+<div class="stat rise"><p class="big">68.8 / 70</p><p class="label">projected automatic points on unseen 2020–21 extremes</p></div>
+<div class="stat rise d1"><p class="big teal">0.72σ</p><p class="label">the nudge that doubles day-5 Mumbai rain, found by running the twin backwards</p></div>
+<div class="stat rise d2"><p class="big">136 ms</p><p class="label">for a 10-day forecast of all India, on a laptop CPU</p></div>
+</div>
+<p class="soft small">Ashwin and Shivam. github.com/AshwinSaklecha/Strata</p>
+
+</section>
+
+<section id="brief" data-transition="fade">
+<p class="kicker">The brief</p>
+<h2>A twin that simulates India’s weather, then branches it</h2>
+<div class="row" style="flex:1;">
+<div class="card teal rise">
+<h3>Timeline Prime</h3>
+<p class="soft">From the last three days of temperature, rain, wind, pressure and moisture on a 32 × 36 grid, roll India forward ten days without exploding or blurring into averages.</p>
+</div>
+<div class="card saffron rise d1">
+<h3>The multiverse</h3>
+<p class="soft">Add a local shock, such as a warmer Bay of Bengal or a weaker monsoon wind, and show how it ripples: local on day one, spreading at physical speed, never teleporting.</p>
+</div>
+</div>
+<p class="soft">Graded offline on 4 CPU cores, under 5 s per run: skill against persistence and climatology, heavy-rain hits, no blur, and causal shock responses.</p>
+
+</section>
+
+<section id="model" data-transition="fade">
+<p class="kicker">How it works</p>
+<h2>Strata-Core: one neural step per day</h2>
+<div class="row" style="align-items:center; gap:24px;">
+<div class="box rise" style="flex:1.15;">
+<h3>Inputs, 73 channels</h3>
+<p>last 3 days of all 6 variables</p>
+<p>climatology for tomorrow</p>
+<p>advection, moisture convergence, vorticity</p>
+<p>land, sea, mountains</p>
+</div>
+<span class="arrow">→</span>
+<div class="box rise d1" style="flex:1;">
+<h3>Bounded U-Net</h3>
+<p>1.25 M parameters</p>
+<p>local layers only</p>
+<p>reach ≤ 16 cells per day</p>
+</div>
+<span class="arrow">→</span>
+<div class="box rise d2" style="flex:1.15;">
+<h3>Tomorrow</h3>
+<p>changes for temperature, wind, pressure, moisture</p>
+<p>rain, never negative</p>
+<p>chance of heavy rain</p>
+</div>
+</div>
+<div class="row">
+<div class="fact grow"><span class="dot"></span><p>10 days in 58 ms on 4 CPU threads; fed back in day after day</p></div>
+<div class="fact grow"><span class="dot"></span><p>Causal by construction: no step can move information more than 16 cells</p></div>
+<div class="fact grow"><span class="dot"></span><p>Trained to roll out 10 days, with a loss weighted the way the grader scores</p></div>
+</div>
+
+</section>
+
+<section id="results" class="paper" data-transition="fade">
+<p class="kicker">Held-out results</p>
+<h2>On years it never saw, it beats both references</h2>
+<div class="row" style="align-items:center; gap:72px; flex:1;">
+<div style="display:flex; flex-direction:column; gap:12px; width:520px;">
+<p class="hero-num rise">68.8</p>
+<p style="font-size:36px; color:#161616;">of 70 projected automatic points</p>
+<p class="soft">a tuned statistical model scores 38.2</p>
+</div>
+<table class="grow">
+<tr><th style="width:46%;">Part</th><th>Statistical</th><th>Strata</th></tr>
+<tr><td>Forecast skill (full marks at 0.12)</td><td>0.059</td><td><b>0.175</b></td></tr>
+<tr><td>Heavy-rain skill (full marks at 0.10)</td><td>0.016</td><td><b>0.110</b></td></tr>
+<tr><td>Causality, of 15</td><td>11.3</td><td><b>13.9</b></td></tr>
+<tr><td>Anti-blur, of 10</td><td>9.8</td><td><b>9.9</b></td></tr>
+</table>
+</div>
+<p class="soft small">Organiser’s own scoring code on data-driven 2020–21 extremes (onset, heavy rain, heatwave, cyclone, western disturbance), both official shocks on each. Development model trained 2005–2018; the shipped model reuses the recipe on 2005–2021.</p>
+
+</section>
+
+<section id="causality" data-transition="fade">
+<p class="kicker">Live demo: the multiverse</p>
+<h2>Warm the Bay of Bengal during Cyclone Amphan</h2>
+<div class="row" style="flex:1; gap:48px; align-items:flex-start;">
+<img class="shot" src="../brief/img/multiverse.png" alt="Multiverse Studio on Cyclone Amphan: forecast, warm-Bay branch and their difference with response rings" style="width:980px; height:600px;">
+<div style="display:flex; flex-direction:column; gap:28px; flex:1;">
+<div class="fact rise"><span class="dot"></span><p><b>96%</b> of the day-1 response stays at the shock</p></div>
+<div class="fact rise d1"><span class="dot"></span><p>Then it spreads, at about <b>330 km/day</b></p></div>
+<div class="fact rise d2"><span class="dot"></span><p>It never crosses the grader’s speed limit (dotted ring)</p></div>
+<div class="fact rise d3"><span class="dot"></span><p>The grader’s own checks, computed live: <b>7.5 / 7.5</b></p></div>
+<p class="soft small">A 4σ branch safety net keeps every response stable: 20 of 20 official shock tests.</p>
+</div>
+</div>
+
+</section>
+
+<section id="adjoint" data-transition="fade">
+<p class="kicker">Live demo: run the twin backwards</p>
+<h2>What would it take to double Mumbai’s rain?</h2>
+<div class="row" style="flex:1; gap:48px; align-items:flex-start;">
+<img class="shot" src="../brief/img/adjoint.png" alt="Adjoint lab: target near Mumbai, sensitivity map, influence cone and the designed shock" style="width:980px; height:600px;">
+<div style="display:flex; flex-direction:column; gap:28px; flex:1;">
+<p class="mono rise" style="font-size:56px; color:#F2A531; line-height:1.1;">24.4 → 49.0<br>mm/day</p>
+<p class="rise d1">from a change of at most <b>0.72σ</b> upstream, found in 21 optimiser steps, about 5 seconds</p>
+<div class="fact rise d2"><span class="dot"></span><p>One backward pass shows where today’s state decides day-5 rain</p></div>
+<div class="fact rise d3"><span class="dot"></span><p>The influence arrives from the Arabian Sea, along the monsoon flow</p></div>
+</div>
+</div>
+
+</section>
+
+<section id="impact" data-transition="fade">
+<p class="kicker">Live demo: what it means for people</p>
+<h2>Every universe becomes impacts, and proof of skill</h2>
+<div class="row" style="flex:1; gap:56px; align-items:flex-start;">
+<div style="display:flex; flex-direction:column; gap:26px; width:640px;">
+<div class="fact rise"><span class="dot"></span><p><b>Heat health:</b> people-days of dangerous heat</p></div>
+<div class="fact rise d1"><span class="dot"></span><p><b>Kharif water stress:</b> rain against crop water demand, by state</p></div>
+<div class="fact rise d2"><span class="dot"></span><p><b>Wind power:</b> GWh at seven installed wind clusters</p></div>
+<div class="fact rise d3"><span class="dot"></span><p><b>Flood risk:</b> 3-day rain and terrain, by river basin</p></div>
+<p class="soft small">Example: a warm Bay in the June 2019 heatwave adds 188 M people-days of heat stress (+52%).</p>
+</div>
+<img class="shot" src="img/hindcast.png" alt="Hindcast view: forecast against what happened, with skill bars against persistence and climatology for each lead day" style="width:980px; height:600px;">
+</div>
+
+</section>
+
+<section id="close" data-transition="fade">
+<p class="kicker">What we learned</p>
+<h2>What mattered, what didn’t, and where it stops</h2>
+<div class="row" style="flex:1;">
+<div class="card teal">
+<h3>Ablations on the same test</h3>
+<p class="soft">Multi-step rollout training: <b style="color:#EDEDED;">+18.5 points</b>, the biggest lever</p>
+<p class="soft">Loss weighted like the grader: <b style="color:#EDEDED;">+11 per-lead points</b></p>
+<p class="soft">Rain calibration +0.6; safety net +0.9</p>
+<p class="soft">Physics features: no measurable gain, kept for interpretability</p>
+</div>
+<div class="card saffron">
+<h3>Honest limits</h3>
+<p class="soft">Surface data only: 10 m wind stands in for the steering flow</p>
+<p class="soft">A regional box: inflow from outside is unknowable</p>
+<p class="soft">Daily, 1° grid: cyclone cores are under-resolved</p>
+<p class="soft">2023–24 is warmer than the training years</p>
+</div>
+</div>
+<p style="font-size:40px; font-weight:700;">Thank you. Try it: paint a shock and watch India respond.</p>
+
+</section>
+
+</body></html>
