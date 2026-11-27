@@ -84,25 +84,61 @@ section:last-of-type { break-after: auto; }
 
 </section>
 
-<section id="brief" data-transition="fade">
-<p class="kicker">The brief</p>
-<h2>A twin that simulates India’s weather, then branches it</h2>
+<section id="why" data-transition="fade">
+<p class="kicker">Why this problem</p>
+<h2>India runs on the monsoon, and it keeps getting harder to plan for</h2>
 <div class="row" style="flex:1;">
 <div class="card teal rise">
-<h3>Timeline Prime</h3>
-<p class="soft">From the last three days of temperature, rain, wind, pressure and moisture on a 32 × 36 grid, roll India forward ten days without exploding or blurring into averages.</p>
+<h3>Lives depend on it</h3>
+<p class="soft">Farms, drinking water and electricity all wait for the monsoon rain.</p>
 </div>
 <div class="card saffron rise d1">
-<h3>The multiverse</h3>
-<p class="soft">Add a local shock, such as a warmer Bay of Bengal or a weaker monsoon wind, and show how it ripples: local on day one, spreading at physical speed, never teleporting.</p>
+<h3>Extremes hit hard</h3>
+<p class="soft">Heatwaves, floods and cyclones affect hundreds of millions of people.</p>
+</div>
+<div class="card rise d2">
+<h3>Planners ask “what if?”</h3>
+<p class="soft">What if the Bay of Bengal is warmer? What if the monsoon winds weaken? Answering that usually needs big, slow weather models.</p>
 </div>
 </div>
-<p class="soft">Graded offline on 4 CPU cores, under 5 s per run: skill against persistence and climatology, heavy-rain hits, no blur, and causal shock responses.</p>
+<p style="font-size:44px; font-weight:700;">Strata answers those questions in a fraction of a second, on a laptop.</p>
+
+</section>
+
+<section id="demo" data-transition="fade">
+<p class="kicker">Live demo</p>
+<h2>Let’s see it live</h2>
+<div style="display:flex; flex-direction:column; gap:36px; flex:1; justify-content:center;">
+<div class="fact rise"><span class="dot"></span><p style="font-size:40px;"><b>1. Multiverse:</b> change today’s weather and watch India respond</p></div>
+<div class="fact rise d1"><span class="dot"></span><p style="font-size:40px;"><b>2. Reverse mode:</b> ask what it would take to double Mumbai’s rain</p></div>
+<div class="fact rise d2"><span class="dot"></span><p style="font-size:40px;"><b>3. Hindcast:</b> check the forecast against what really happened</p></div>
+</div>
+
+</section>
+
+<section id="results" class="paper" data-transition="fade">
+<p class="kicker">Held-out results</p>
+<h2>On years it never saw, it beats both references</h2>
+<div class="row" style="align-items:center; gap:72px; flex:1;">
+<div style="display:flex; flex-direction:column; gap:12px; width:520px;">
+<p class="hero-num rise">68.8</p>
+<p style="font-size:36px; color:#161616;">of 70 projected automatic points</p>
+<p class="soft">a tuned statistical model scores 38.2</p>
+</div>
+<table class="grow">
+<tr><th style="width:46%;">Part</th><th>Statistical</th><th>Strata</th></tr>
+<tr><td>Forecast skill (full marks at 0.12)</td><td>0.059</td><td><b>0.175</b></td></tr>
+<tr><td>Heavy-rain skill (full marks at 0.10)</td><td>0.016</td><td><b>0.110</b></td></tr>
+<tr><td>Causality, of 15</td><td>11.3</td><td><b>13.9</b></td></tr>
+<tr><td>Anti-blur, of 10</td><td>9.8</td><td><b>9.9</b></td></tr>
+</table>
+</div>
+<p class="soft small">Organiser’s own scoring code on data-driven 2020–21 extremes (onset, heavy rain, heatwave, cyclone, western disturbance), both official shocks on each. Development model trained 2005–2018; the shipped model reuses the recipe on 2005–2021.</p>
 
 </section>
 
 <section id="model" data-transition="fade">
-<p class="kicker">How it works</p>
+<p class="kicker">Architecture</p>
 <h2>Strata-Core: one neural step per day</h2>
 <div class="row" style="align-items:center; gap:24px;">
 <div class="box rise" style="flex:1.15;">
@@ -135,94 +171,52 @@ section:last-of-type { break-after: auto; }
 
 </section>
 
-<section id="results" class="paper" data-transition="fade">
-<p class="kicker">Held-out results</p>
-<h2>On years it never saw, it beats both references</h2>
-<div class="row" style="align-items:center; gap:72px; flex:1;">
-<div style="display:flex; flex-direction:column; gap:12px; width:520px;">
-<p class="hero-num rise">68.8</p>
-<p style="font-size:36px; color:#161616;">of 70 projected automatic points</p>
-<p class="soft">a tuned statistical model scores 38.2</p>
-</div>
-<table class="grow">
-<tr><th style="width:46%;">Part</th><th>Statistical</th><th>Strata</th></tr>
-<tr><td>Forecast skill (full marks at 0.12)</td><td>0.059</td><td><b>0.175</b></td></tr>
-<tr><td>Heavy-rain skill (full marks at 0.10)</td><td>0.016</td><td><b>0.110</b></td></tr>
-<tr><td>Causality, of 15</td><td>11.3</td><td><b>13.9</b></td></tr>
-<tr><td>Anti-blur, of 10</td><td>9.8</td><td><b>9.9</b></td></tr>
-</table>
-</div>
-<p class="soft small">Organiser’s own scoring code on data-driven 2020–21 extremes (onset, heavy rain, heatwave, cyclone, western disturbance), both official shocks on each. Development model trained 2005–2018; the shipped model reuses the recipe on 2005–2021.</p>
-
-</section>
-
-<section id="causality" data-transition="fade">
-<p class="kicker">Live demo: the multiverse</p>
-<h2>Warm the Bay of Bengal during Cyclone Amphan</h2>
-<div class="row" style="flex:1; gap:48px; align-items:flex-start;">
-<img class="shot" src="../brief/img/multiverse.png" alt="Multiverse Studio on Cyclone Amphan: forecast, warm-Bay branch and their difference with response rings" style="width:980px; height:600px;">
-<div style="display:flex; flex-direction:column; gap:28px; flex:1;">
-<div class="fact rise"><span class="dot"></span><p><b>96%</b> of the day-1 response stays at the shock</p></div>
-<div class="fact rise d1"><span class="dot"></span><p>Then it spreads, at about <b>330 km/day</b></p></div>
-<div class="fact rise d2"><span class="dot"></span><p>It never crosses the grader’s speed limit (dotted ring)</p></div>
-<div class="fact rise d3"><span class="dot"></span><p>The grader’s own checks, computed live: <b>7.5 / 7.5</b></p></div>
-<p class="soft small">A 4σ branch safety net keeps every response stable: 20 of 20 official shock tests.</p>
-</div>
+<section id="components" data-transition="fade">
+<p class="kicker">Components</p>
+<h2>What we built</h2>
+<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:28px; flex:1;">
+<div class="box rise"><h3>The weather model</h3><p>A small neural network, 1.25 M parameters, that predicts tomorrow from the last three days</p></div>
+<div class="box rise d1"><h3>The twin engine</h3><p>Runs forecasts and what-if branches, fixes heavy rain, and keeps big shocks stable</p></div>
+<div class="box rise d2"><h3>The server</h3><p>Answers the organisers’ requests offline on a CPU in about a tenth of a second</p></div>
+<div class="box rise"><h3>Multiverse Studio</h3><p>The dashboard you just saw: what-ifs, the live causality check, hindcasts</p></div>
+<div class="box rise d1"><h3>Impact Lens</h3><p>Turns weather into heat stress, crop water stress, wind power and flood risk</p></div>
+<div class="box rise d2"><h3>Reverse mode</h3><p>Finds where an outcome is decided and designs the smallest shock that changes it</p></div>
 </div>
 
 </section>
 
-<section id="adjoint" data-transition="fade">
-<p class="kicker">Live demo: run the twin backwards</p>
-<h2>What would it take to double Mumbai’s rain?</h2>
-<div class="row" style="flex:1; gap:48px; align-items:flex-start;">
-<img class="shot" src="../brief/img/adjoint.png" alt="Adjoint lab: target near Mumbai, sensitivity map, influence cone and the designed shock" style="width:980px; height:600px;">
-<div style="display:flex; flex-direction:column; gap:28px; flex:1;">
-<p class="mono rise" style="font-size:56px; color:#F2A531; line-height:1.1;">24.4 → 49.0<br>mm/day</p>
-<p class="rise d1">from a change of at most <b>0.72σ</b> upstream, found in 21 optimiser steps, about 5 seconds</p>
-<div class="fact rise d2"><span class="dot"></span><p>One backward pass shows where today’s state decides day-5 rain</p></div>
-<div class="fact rise d3"><span class="dot"></span><p>The influence arrives from the Arabian Sea, along the monsoon flow</p></div>
+<section id="decisions" data-transition="fade">
+<p class="kicker">Key decisions</p>
+<h2>The choices that made the difference</h2>
+<div style="display:flex; flex-direction:column; gap:22px; flex:1;">
+<div class="fact rise"><span class="dot"></span><p><b>Train on 10-day forecasts, not 1-day:</b> the biggest jump in skill, +18.5 points</p></div>
+<div class="fact rise d1"><span class="dot"></span><p><b>Score the model the way the judges do:</b> +11 points on the strictest reading</p></div>
+<div class="fact rise d1"><span class="dot"></span><p><b>Only local layers:</b> a shock can never jump across India in a day</p></div>
+<div class="fact rise d2"><span class="dot"></span><p><b>A safety net on big shocks:</b> every official shock test stays stable</p></div>
+<div class="fact rise d3"><span class="dot"></span><p><b>Offline, CPU only, with a backup model:</b> it always answers</p></div>
 </div>
-</div>
-
-</section>
-
-<section id="impact" data-transition="fade">
-<p class="kicker">Live demo: what it means for people</p>
-<h2>Every universe becomes impacts, and proof of skill</h2>
-<div class="row" style="flex:1; gap:56px; align-items:flex-start;">
-<div style="display:flex; flex-direction:column; gap:26px; width:640px;">
-<div class="fact rise"><span class="dot"></span><p><b>Heat health:</b> people-days of dangerous heat</p></div>
-<div class="fact rise d1"><span class="dot"></span><p><b>Kharif water stress:</b> rain against crop water demand, by state</p></div>
-<div class="fact rise d2"><span class="dot"></span><p><b>Wind power:</b> GWh at seven installed wind clusters</p></div>
-<div class="fact rise d3"><span class="dot"></span><p><b>Flood risk:</b> 3-day rain and terrain, by river basin</p></div>
-<p class="soft small">Example: a warm Bay in the June 2019 heatwave adds 188 M people-days of heat stress (+52%).</p>
-</div>
-<img class="shot" src="img/hindcast.png" alt="Hindcast view: forecast against what happened, with skill bars against persistence and climatology for each lead day" style="width:980px; height:600px;">
-</div>
+<p class="soft">What didn’t help: extra physics inputs added no measurable skill, so we keep them only because they are easy to explain.</p>
 
 </section>
 
 <section id="close" data-transition="fade">
-<p class="kicker">What we learned</p>
-<h2>What mattered, what didn’t, and where it stops</h2>
+<p class="kicker">Thank you</p>
+<h2>Paint a shock, and watch India respond</h2>
 <div class="row" style="flex:1;">
-<div class="card teal">
-<h3>Ablations on the same test</h3>
-<p class="soft">Multi-step rollout training: <b style="color:#EDEDED;">+18.5 points</b>, the biggest lever</p>
-<p class="soft">Loss weighted like the grader: <b style="color:#EDEDED;">+11 per-lead points</b></p>
-<p class="soft">Rain calibration +0.6; safety net +0.9</p>
-<p class="soft">Physics features: no measurable gain, kept for interpretability</p>
-</div>
 <div class="card saffron">
 <h3>Honest limits</h3>
-<p class="soft">Surface data only: 10 m wind stands in for the steering flow</p>
-<p class="soft">A regional box: inflow from outside is unknowable</p>
-<p class="soft">Daily, 1° grid: cyclone cores are under-resolved</p>
-<p class="soft">2023–24 is warmer than the training years</p>
+<p class="soft">Surface data only, no upper air</p>
+<p class="soft">A regional box: weather from outside is unknown</p>
+<p class="soft">Daily, 1° grid: cyclone cores are blurred</p>
+<p class="soft">2023–24 is warmer than our training years</p>
+</div>
+<div class="card teal">
+<h3>Try it yourself</h3>
+<p class="soft">Code and weights: github.com/AshwinSaklecha/Strata</p>
+<p class="soft">Video demo and 2-page brief: in the repo and our submission</p>
+<p class="soft">Runs offline: python serve.py, then the dashboard</p>
 </div>
 </div>
-<p style="font-size:40px; font-weight:700;">Thank you. Try it: paint a shock and watch India respond.</p>
 
 </section>
 

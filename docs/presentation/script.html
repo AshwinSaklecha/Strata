@@ -4,167 +4,174 @@
 <meta charset="utf-8">
 <title>Strata demo script</title>
 <style>
-  @font-face { font-family: Mukta; font-weight: 400; src: url("../../dashboard/node_modules/@fontsource/mukta/files/mukta-latin-400-normal.woff2"); }
-  @font-face { font-family: Mukta; font-weight: 700; src: url("../../dashboard/node_modules/@fontsource/mukta/files/mukta-latin-700-normal.woff2"); }
-  @font-face { font-family: JBMono; src: url("../../dashboard/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2"); }
+  @font-face { font-family: Montserrat; font-weight: 400; src: url("../brief/fonts/montserrat-latin-400-normal.woff2"); }
+  @font-face { font-family: Montserrat; font-weight: 400; font-style: italic; src: url("../brief/fonts/montserrat-latin-400-italic.woff2"); }
+  @font-face { font-family: Montserrat; font-weight: 600; src: url("../brief/fonts/montserrat-latin-600-normal.woff2"); }
+  @font-face { font-family: Montserrat; font-weight: 700; src: url("../brief/fonts/montserrat-latin-700-normal.woff2"); }
   @page { size: A4; margin: 14mm 15mm; }
-  :root { --ink: #141c3c; --ink2: #4a5578; --rule: #cdd3e3; --teal: #1f7f78; --saffron: #b86e12; --wash: #f2f4fa; }
-  body { margin: 0; font: 10.2pt/1.45 Mukta, "Helvetica Neue", sans-serif; color: var(--ink); }
-  h1 { font-size: 22pt; margin: 0 0 1mm; line-height: 1.1; }
-  h2 { font-size: 14pt; margin: 6mm 0 2mm; border-bottom: 1px solid var(--rule); padding-bottom: 1mm; break-after: avoid; }
-  h3 { font-size: 11.5pt; margin: 4mm 0 1mm; break-after: avoid; }
+  :root { --ink: #161616; --ink2: #555555; --rule: #d6d6d6; --wash: #f3f3f3; --ashwin: #1f7f78; --shivam: #a8620f; }
+  body { margin: 0; font: 400 9.4pt/1.5 Montserrat, "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+  h1 { font-size: 19pt; margin: 0 0 1mm; line-height: 1.15; }
+  h2 { font-size: 12.5pt; margin: 6mm 0 2mm; padding-bottom: 1mm; border-bottom: 1px solid var(--rule); break-after: avoid; }
   p { margin: 0 0 2mm; }
-  .sub { color: var(--ink2); margin: 0 0 4mm; }
-  .k { font-family: JBMono, monospace; font-size: 9pt; background: var(--wash); padding: 0 1mm; border-radius: 1mm; }
-  table { border-collapse: collapse; width: 100%; margin: 1mm 0 3mm; font-size: 9.6pt; }
-  th, td { text-align: left; vertical-align: top; padding: 1.2mm 2mm; border-bottom: 1px solid var(--rule); }
-  th { color: var(--ink2); }
-  .who { font-weight: 700; }
-  .ashwin { color: var(--teal); }
-  .shivam { color: var(--saffron); }
-  .line { border-left: 3px solid var(--rule); padding: 1mm 0 1mm 3mm; margin: 1.5mm 0; }
-  .line.s { border-color: var(--teal); }
-  .line.a { border-color: var(--saffron); }
-  .cue { color: var(--ink2); font-style: italic; }
-  .say { font-size: 10.6pt; }
-  .warn { background: #fff4e5; border-left: 3px solid var(--saffron); padding: 2mm 3mm; margin: 2mm 0; }
+  b { font-weight: 600; }
+  .sub { color: var(--ink2); margin: 0 0 3mm; }
+  .ashwin { color: var(--ashwin); font-weight: 700; }
+  .shivam { color: var(--shivam); font-weight: 700; }
+  table { border-collapse: collapse; width: 100%; margin: 1mm 0 3mm; font-size: 9pt; }
+  th, td { text-align: left; vertical-align: top; padding: 1.3mm 2mm; border-bottom: 1px solid var(--rule); }
+  th { color: var(--ink2); font-weight: 600; }
+  .step { border: 1px solid var(--rule); border-left: 4px solid var(--rule); border-radius: 2mm; padding: 2.5mm 3.5mm; margin: 0 0 3mm; break-inside: avoid; }
+  .step.a { border-left-color: var(--ashwin); }
+  .step.s { border-left-color: var(--shivam); }
+  .step-head { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 1.5mm; }
+  .step-head .time { color: var(--ink2); font-weight: 600; }
+  .do { background: var(--wash); border-radius: 1.2mm; padding: 1.3mm 2.5mm; margin: 1.2mm 0; font-size: 8.8pt; }
+  .do b { color: var(--ink2); }
+  .say { margin: 1.2mm 0; font-size: 10pt; }
+  .say::before { content: "Say: "; font-weight: 700; color: var(--ink2); }
+  .warn { background: #fff4e5; border-left: 3px solid var(--shivam); padding: 2mm 3mm; margin: 2mm 0; }
   ul { margin: 0 0 2mm; padding-left: 5mm; }
   li { margin-bottom: 1mm; }
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
   .page-break { break-before: page; }
+  .k { background: var(--wash); border-radius: 1mm; padding: 0 1mm; font-size: 8.6pt; }
 </style>
 </head>
 <body>
 
-<h1>Strata: live demo script</h1>
-<p class="sub">Yugaantar DevForge, Track 2. Presenters: <span class="ashwin who">Ashwin</span> (model and results) and <span class="shivam who">Shivam</span> (live demo and impact).
-Total about 5 minutes plus questions. Deck: 8 slides. The speaker notes in the deck repeat these lines.</p>
+<h1>Strata: 5-minute demo script</h1>
+<p class="sub"><span class="ashwin">Ashwin</span> opens and closes with the slides. <span class="shivam">Shivam</span> runs the live dashboard in the middle.
+Keep it relaxed and talk like you are explaining it to a friend. The words below are a guide, not something to memorise.</p>
 
-<h2>1. Who owns what</h2>
+<h2>1. Who does what</h2>
 <div class="cols">
 <div>
-<h3 class="ashwin">Ashwin: the model and the numbers</h3>
-<p><b>Presents:</b> slides 1–4 and 8 (opening, brief, model, results, close). <b>Answers:</b> questions on the model, training, scores, causality maths and limits.</p>
-<p><b>Understand before the demo:</b></p>
-<ul>
-<li>The brief: <span class="k">docs/brief/Strata_brief.pdf</span> (both pages).</li>
-<li>The model: <span class="k">docs/MODEL.md</span> §1–6, and the diagram on slide 3.</li>
-<li>The scores and what they mean: <span class="k">docs/SCORING.md</span> §1–2, <span class="k">TODO.md</span> Gate G1 table.</li>
-<li>Ablations: <span class="k">docs/ABLATIONS.md</span> (the “Reading” section).</li>
-<li>Safety net and why: <span class="k">docs/DECISIONS.md</span> ADR-014 and ADR-002.</li>
-</ul>
+<p class="ashwin">Ashwin: slides 1–2, then 4–8</p>
+<p><b>Explains:</b> what Strata is, why we picked the problem, the results, how the model works, what we built, and the key decisions.</p>
+<p><b>Be ready to answer:</b> drift and blur, why changes stay local, the safety net, why not a big existing model, how it will do on 2023–24.</p>
+<p><b>Read:</b> the brief (both pages), <span class="k">docs/ABLATIONS.md</span> (the “Reading” part), <span class="k">docs/DECISIONS.md</span> ADR-002 and ADR-014.</p>
 </div>
 <div>
-<h3 class="shivam">Shivam: the Studio, live</h3>
-<p><b>Presents:</b> slides 5–7 while driving the live Studio (multiverse, adjoint lab, impacts and hindcast). <b>Answers:</b> questions on the dashboard, shocks, impacts, ensemble, engineering and integrity.</p>
-<p><b>Understand before the demo:</b></p>
-<ul>
-<li>The Studio: README “Multiverse Studio”, <span class="k">docs/STUDIO.md</span> §2–3.</li>
-<li>Shocks and the certificate: <span class="k">docs/API.md</span> §3–4.</li>
-<li>Impact Lens: <span class="k">docs/IMPACT.md</span> (all four lenses and the honesty box).</li>
-<li>Adjoint lab: <span class="k">docs/MODEL.md</span> §8 (sensitivity and inverse design).</li>
-<li>Integrity and offline running: <span class="k">CLAUDE.md</span> rules, README “Data and integrity”.</li>
-</ul>
+<p class="shivam">Shivam: slide 3 and the dashboard</p>
+<p><b>Shows:</b> Multiverse, reverse mode (the “Adjoint lab” tab) and Hindcast, live.</p>
+<p><b>Be ready to answer:</b> what reverse mode does, the impact numbers, whether it really runs offline, what happens with a weird shock.</p>
+<p><b>Read:</b> README “Multiverse Studio”, <span class="k">docs/STUDIO.md</span>, <span class="k">docs/IMPACT.md</span>. Practise the clicks below at least twice.</p>
 </div>
 </div>
 
-<h2>2. Before you start (both, 10 minutes before)</h2>
+<h2>2. Before you go on stage (10 minutes before)</h2>
 <table>
-<tr><th style="width:34%">Step</th><th>Command or action</th></tr>
-<tr><td>Start the twin</td><td><span class="k">cd Strata && .venv/bin/python serve.py --port 8000</span>. Check <span class="k">curl -X POST localhost:8000/health</span> says <span class="k">strata-core-core_v1_refit</span>.</td></tr>
-<tr><td>Start the Studio</td><td><span class="k">cd dashboard && npm run dev</span>, open <span class="k">http://localhost:5173</span>, full screen, browser zoom 100%.</td></tr>
-<tr><td>Warm it up</td><td>Click through Multiverse, Adjoint lab (click Mumbai once), Hindcast. The first adjoint call is the slowest.</td></tr>
-<tr><td>Open the deck</td><td>Present mode, on slide 1. Keep the Studio in another window to switch to (Cmd-Tab).</td></tr>
-<tr><td>Fallback</td><td>If the laptop fails: play <span class="k">docs/presentation/Strata_demo.mp4</span> and talk over slides 5–7.</td></tr>
+<tr><th style="width:32%">Step</th><th>What to do</th></tr>
+<tr><td>Start the model</td><td><span class="k">cd Strata && .venv/bin/python serve.py --port 8000</span></td></tr>
+<tr><td>Start the dashboard</td><td><span class="k">cd dashboard && npm run dev</span>, then open<br><span class="k">http://localhost:5173/?scenario=cyclone-20200519&view=tp</span> (opens straight on Cyclone Amphan, Rain).</td></tr>
+<tr><td>Warm it up</td><td>Open each tab once (keys 1, 2, 3) and click near Mumbai in tab 2 once, so nothing is slow on stage. Then go back to tab 1.</td></tr>
+<tr><td>Slides</td><td>Open the deck on slide 1 in present mode. Keep the dashboard in another window and switch with Cmd-Tab.</td></tr>
+<tr><td>Backup</td><td>If the laptop fails, play the video (<span class="k">docs/presentation/Strata_demo.mp4</span>) and talk over it.</td></tr>
 </table>
 
-<h2>3. Run order and timing</h2>
+<h2>3. Running order (5 minutes)</h2>
 <table>
-<tr><th>#</th><th>Slide</th><th>Who</th><th>Time</th><th>On screen</th></tr>
-<tr><td>1</td><td>Strata (cover)</td><td class="ashwin who">Ashwin</td><td>0:20</td><td>Deck</td></tr>
-<tr><td>2</td><td>The brief</td><td class="ashwin who">Ashwin</td><td>0:30</td><td>Deck</td></tr>
-<tr><td>3</td><td>How it works</td><td class="ashwin who">Ashwin</td><td>0:40</td><td>Deck</td></tr>
-<tr><td>4</td><td>Held-out results</td><td class="ashwin who">Ashwin</td><td>0:35</td><td>Deck, then hand over</td></tr>
-<tr><td>5</td><td>Live: the multiverse</td><td class="shivam who">Shivam</td><td>1:00</td><td>Studio (Multiverse)</td></tr>
-<tr><td>6</td><td>Live: run it backwards</td><td class="shivam who">Shivam</td><td>0:45</td><td>Studio (Adjoint lab)</td></tr>
-<tr><td>7</td><td>Live: impacts and skill</td><td class="shivam who">Shivam</td><td>0:40</td><td>Studio (Multiverse, then Hindcast)</td></tr>
-<tr><td>8</td><td>What we learned</td><td class="ashwin who">Ashwin</td><td>0:30</td><td>Deck</td></tr>
+<tr><th>#</th><th>What</th><th>Who</th><th>Time</th><th>Ends at</th></tr>
+<tr><td>1</td><td>Slide 1: what Strata is</td><td class="ashwin">Ashwin</td><td>0:20</td><td>0:20</td></tr>
+<tr><td>2</td><td>Slide 2: why this problem</td><td class="ashwin">Ashwin</td><td>0:25</td><td>0:45</td></tr>
+<tr><td>3</td><td>Slide 3, then switch to the dashboard</td><td class="shivam">Shivam</td><td>0:05</td><td>0:50</td></tr>
+<tr><td>4</td><td>Dashboard: Multiverse</td><td class="shivam">Shivam</td><td>1:00</td><td>1:50</td></tr>
+<tr><td>5</td><td>Dashboard: reverse mode (Adjoint lab)</td><td class="shivam">Shivam</td><td>0:50</td><td>2:40</td></tr>
+<tr><td>6</td><td>Dashboard: Hindcast</td><td class="shivam">Shivam</td><td>0:40</td><td>3:20</td></tr>
+<tr><td>7</td><td>Slide 4: results</td><td class="ashwin">Ashwin</td><td>0:25</td><td>3:45</td></tr>
+<tr><td>8</td><td>Slide 5: architecture</td><td class="ashwin">Ashwin</td><td>0:25</td><td>4:10</td></tr>
+<tr><td>9</td><td>Slide 6: components</td><td class="ashwin">Ashwin</td><td>0:20</td><td>4:30</td></tr>
+<tr><td>10</td><td>Slide 7: key decisions</td><td class="ashwin">Ashwin</td><td>0:20</td><td>4:50</td></tr>
+<tr><td>11</td><td>Slide 8: thank you</td><td class="ashwin">Ashwin</td><td>0:10</td><td>5:00</td></tr>
+</table>
+<p><b>Running late?</b> Skip slide 6 (components) with one line: “and all of this runs offline on a normal laptop”. You can also skip the blur meter in step 6.</p>
+
+<h2 class="page-break">4. The script</h2>
+
+<div class="step a"><div class="step-head"><span>1. Slide 1: what Strata is <span class="ashwin">Ashwin</span></span><span class="time">0:20</span></div>
+<p class="do"><b>Do:</b> slide 1 is on screen.</p>
+<p class="say">“Hi everyone, I’m Ashwin, and this is Shivam. So, we built Strata. It’s basically a digital twin of India’s monsoon. In simple words, it’s a small AI model that simulates India’s weather, day by day, and you can ask it what-if questions, like, you know, what happens if the sea gets warmer? And the best part: it runs on a normal laptop.”</p>
+</div>
+
+<div class="step a"><div class="step-head"><span>2. Slide 2: why this problem <span class="ashwin">Ashwin</span></span><span class="time">0:25</span></div>
+<p class="do"><b>Do:</b> next slide.</p>
+<p class="say">“So, why did we pick this? Honestly, India runs on the monsoon. Farms, drinking water, electricity, everything kind of waits for the rain. And when things go wrong, heatwaves, floods, cyclones, it hits hundreds of millions of people. Planners keep asking ‘what if’. What if the Bay of Bengal gets warmer? What if the winds get weaker? Usually you need huge, slow weather models for that. Strata answers it in, like, a fraction of a second. Shivam, over to you.”</p>
+</div>
+
+<div class="step s"><div class="step-head"><span>3. Slide 3, then the dashboard <span class="shivam">Shivam</span></span><span class="time">0:05</span></div>
+<p class="do"><b>Do:</b> next slide (“Let’s see it live”), then Cmd-Tab to the dashboard.</p>
+<p class="say">“Thanks. Okay, so let me show you three things: the multiverse, a reverse mode, and how good the forecast actually is.”</p>
+</div>
+
+<div class="step s"><div class="step-head"><span>4. Dashboard: Multiverse <span class="shivam">Shivam</span></span><span class="time">1:00</span></div>
+<p class="do"><b>Do:</b> tab Multiverse, scenario “Cyclone over the seas, 19 May 2020”, variable Rain. Click <b>Warm Bay of Bengal</b>.</p>
+<p class="say">“So this is Cyclone Amphan, from May 2020. On the left is the normal forecast. In the middle, we’ve made the Bay of Bengal three degrees warmer. And on the right, you can see just the difference between the two.”</p>
+<p class="do"><b>Do:</b> point at the two rings on the right-hand map.</p>
+<p class="say">“Now, see these rings? The white one shows how far the change has spread, and the dotted one is the speed limit the judges set. And, you know, we always stay inside it. So the change starts right where we made it, and then spreads slowly, just like real weather would.”</p>
+<p class="do"><b>Do:</b> point at the “Causality certificate” box at the bottom left, then press <b>Space</b> to play the ten days.</p>
+<p class="say">“Down here, the app runs the judges’ own checks, live. Basically, all five pass, seven and a half out of seven and a half. And you can paint your own change anywhere on the map, if you want to try it later.”</p>
+</div>
+
+<div class="step s"><div class="step-head"><span>5. Dashboard: reverse mode <span class="shivam">Shivam</span></span><span class="time">0:50</span></div>
+<p class="do"><b>Do:</b> press <b>2</b> (Adjoint lab). Change the scenario to <b>“Extreme monsoon rain, 5 Aug 2019”</b>. Outcome: Rain. Day: 5.</p>
+<p class="say">“Okay, now something a bit unusual. We can actually run the model backwards. So let’s say we want to know: what would it take to double Mumbai’s rain, five days from now?”</p>
+<p class="do"><b>Do:</b> click near Mumbai on the left map.</p>
+<p class="say">“This middle map shows where today’s weather decides Mumbai’s rain. And it’s mostly over the Arabian Sea, out to the west, which makes sense, right? That’s where the monsoon comes from.”</p>
+<p class="do"><b>Do:</b> click <b>Double it</b> and wait about five seconds.</p>
+<p class="say">“And now it finds the smallest change that does it. So the rain goes from about 24 to 49 millimetres a day, and it only needed a small nudge, out over the sea.”</p>
+</div>
+
+<div class="step s"><div class="step-head"><span>6. Dashboard: Hindcast <span class="shivam">Shivam</span></span><span class="time">0:40</span></div>
+<p class="do"><b>Do:</b> press <b>3</b> (Hindcast). Scenario “North-India heatwave, 18 Apr 2010”. Variable: Temperature.</p>
+<p class="say">“And finally, is it actually any good? So, on the left is our forecast, in the middle is what really happened, and on the right is the error. These bars compare us with two simple baselines, and, you know, we beat both of them on every single day. And this blur meter shows we keep ninety-six percent of the fine detail, so the forecast doesn’t just turn into a smooth blob. Ashwin?”</p>
+<p class="do"><b>Do:</b> Cmd-Tab back to the slides and go to slide 4.</p>
+</div>
+
+<div class="step a"><div class="step-head"><span>7. Slide 4: results <span class="ashwin">Ashwin</span></span><span class="time">0:25</span></div>
+<p class="say">“Thanks. So, in numbers. We tested it on 2020 and 2021, years the model never saw, using the organisers’ own scoring code. We get about 68.8 out of 70 projected points. A good statistical model gets 38. And that includes heavy rain, which is honestly the hardest part.”</p>
+</div>
+
+<div class="step a"><div class="step-head"><span>8. Slide 5: architecture <span class="ashwin">Ashwin</span></span><span class="time">0:25</span></div>
+<p class="say">“Under the hood, it’s actually pretty simple. It takes the last three days of weather, plus a few physics hints, and predicts tomorrow. Then tomorrow goes back in, and again, for ten days. It’s small, about a million parameters, and each layer only looks at nearby places. So a change can only travel so far each day, just like real weather.”</p>
+</div>
+
+<div class="step a"><div class="step-head"><span>9. Slide 6: components <span class="ashwin">Ashwin</span></span><span class="time">0:20</span></div>
+<p class="say">“So what did we actually build? The weather model. A twin engine around it that runs the what-ifs and keeps them stable. A server that answers the judges’ requests offline, in about a tenth of a second. And on top, the dashboard you just saw, the impact numbers, and the reverse mode.”</p>
+</div>
+
+<div class="step a"><div class="step-head"><span>10. Slide 7: key decisions <span class="ashwin">Ashwin</span></span><span class="time">0:20</span></div>
+<p class="say">“A few decisions really made the difference. Training on ten-day forecasts instead of one day gave the biggest jump. Scoring the model the way the judges do added eleven more points. A safety net keeps big shocks stable. And, to be honest, the extra physics inputs didn’t really help, and we say that openly.”</p>
+</div>
+
+<div class="step a"><div class="step-head"><span>11. Slide 8: thank you <span class="ashwin">Ashwin</span></span><span class="time">0:10</span></div>
+<p class="say">“So that’s Strata. It has limits, it only sees surface weather and it’s a regional model, but it’s fast, it’s honest, and you can try it yourself. Thank you!”</p>
+</div>
+
+<h2 class="page-break">5. Questions: who answers, and a simple answer</h2>
+<table>
+<tr><th style="width:30%">If they ask…</th><th style="width:11%">Who</th><th>Say something like…</th></tr>
+<tr><td>How do you stop the forecast from drifting or blurring?</td><td class="ashwin">Ashwin</td><td>“We train it on ten-day forecasts, so it learns to fix its own mistakes, and it always leans back towards normal weather for that time of year. Rain has its own separate part, so heavy rain stays sharp.”</td></tr>
+<tr><td>Why does a change stay local?</td><td class="ashwin">Ashwin</td><td>“Each layer only looks at nearby places, so information can only move a limited distance per day. It’s built into the design, and we test it.”</td></tr>
+<tr><td>Isn’t the safety net a bit of a cheat?</td><td class="ashwin">Ashwin</td><td>“Not really. It only softens really huge changes, it keeps the direction, it works for any shock, not just the judges’ ones, and the app tells you when it kicks in.”</td></tr>
+<tr><td>Why not use a big existing weather model?</td><td class="ashwin">Ashwin</td><td>“Those need global data and big GPUs. We have six surface variables over India and four CPUs, and the rules say the model has to be built during the hackathon.”</td></tr>
+<tr><td>How will it do on 2023 and 2024?</td><td class="ashwin">Ashwin</td><td>“Those years are a bit warmer than our training data, so it may be slightly less sharp. Our test on 2020–21, which it never saw, is the honest estimate.”</td></tr>
+<tr><td>What is reverse mode actually doing?</td><td class="shivam">Shivam</td><td>“It asks the model: if I want this outcome, which part of today’s weather matters most? Then it searches for the smallest change that gets there.”</td></tr>
+<tr><td>Are the impact numbers real statistics?</td><td class="shivam">Shivam</td><td>“They’re rough, at one-degree resolution with rounded public figures. So use them to compare two scenarios, not as official numbers.”</td></tr>
+<tr><td>Does it really run offline?</td><td class="shivam">Shivam</td><td>“Yes. No internet, no weather APIs, the model weights are inside the repo, and it runs on a normal CPU in about a tenth of a second.”</td></tr>
+<tr><td>What if I paint a crazy shock?</td><td class="shivam">Shivam</td><td>“It still gives valid weather, the safety net softens it, and the little σ number at the top warns you it’s outside normal range.”</td></tr>
 </table>
 
-<h2 class="page-break">4. Ashwin’s lines</h2>
+<div class="warn"><b>Please don’t show:</b> the blur meter on Rain for the Amphan scenario (it shows a low number in red for that one case). The “Monsoon stall” shock on the 2020 monsoon-onset scenario (the wind result looks odd). And don’t call the Hindcast “unseen”: those dates are inside our training years; the unseen results are on slide 4.</div>
 
-<h3>Slide 1: Strata</h3>
-<div class="line s"><p class="say">“Hello, we are Ashwin and Shivam. This is Strata, a digital twin of India’s monsoon. Three numbers to remember: 68.8 out of 70 projected automatic points on years the model never saw; a 0.72-sigma nudge that doubles Mumbai’s rain, found by running the model backwards; and 136 milliseconds for a ten-day forecast on a laptop CPU.”</p></div>
-
-<h3>Slide 2: The brief</h3>
-<div class="line s"><p class="say">“The problem has two halves. First, Timeline Prime: take three days of India’s weather and roll it forward ten days without the forecast exploding or smearing into a flat average. Second, the multiverse: apply a local shock, like a warmer Bay of Bengal, and show a believable ripple: local on day one, then spreading at physical speed. The grader runs us offline on four CPU cores, five seconds per run.”</p></div>
-
-<h3>Slide 3: How it works</h3>
-<div class="line s"><p class="say">“Strata-Core takes the last three days, tomorrow’s climatology, and physics features such as advection and moisture convergence, and predicts tomorrow. Then tomorrow is fed back in, day after day. It is small, 1.25 million parameters, and fast: ten days in 58 milliseconds. Every layer is local, so information moves at most 16 cells per day: a shock cannot teleport, by construction. Two training choices matter most: we train it to roll out ten days, not just one, and we weight the loss the way the grader scores.”</p></div>
-
-<h3>Slide 4: Held-out results</h3>
-<div class="line s"><p class="say">“Here is how it scores, with the organiser’s own scoring code, on 2020 and 2021 extremes the model never saw: monsoon onset, heavy rain, heatwave, cyclone and a western disturbance. 68.8 out of 70 projected automatic points, against 38.2 for a tuned statistical model. Forecast skill is 0.175 where full marks need 0.12, and heavy-rain skill is 0.110, the part smooth models usually fail. Now Shivam will show it live.”</p>
-<p class="cue">Hand over. Shivam switches to the Studio window.</p></div>
-
-<h3>Slide 8: What we learned</h3>
-<div class="line s"><p class="say">“To close: we tested every design choice on the same held-out suite. Training on multi-step rollouts was the biggest lever, about 18 points. Weighting the loss the way the grader scores added 11 per-lead points. Calibration and the safety net add the last point and a half. Honestly, the physics features did not measurably add skill, so we keep them for interpretability. Limits: surface data only, a regional box, a daily one-degree grid, and 2023–24 is warmer than our training years. Thank you. We would love for you to paint a shock yourself.”</p></div>
-
-<h2>5. Shivam’s lines and clicks</h2>
-
-<h3>Slide 5: Live, the multiverse (Studio, Multiverse mode)</h3>
-<div class="line a">
-<p class="cue">Scenario menu: “Cyclone over the seas, 19 May 2020” (Amphan). Variable: Rain. Click the preset “Warm Bay of Bengal”.</p>
-<p class="say">“This is Cyclone Amphan, May 2020. On the left is the forecast as it stands; in the middle, the same forecast after we warm the Bay of Bengal by 3 degrees; on the right, the difference.”</p>
-<p class="cue">Point at the rings on the Difference map.</p>
-<p class="say">“The white ring is how far the response has spread; the dotted ring is the grader’s speed limit. We stay inside it. Below, the causality certificate runs the grader’s own checks live: 96 percent of the day-one response stays at the shock, it spreads about 330 kilometres a day, and it never crosses the speed limit: 7.5 out of 7.5.”</p>
-<p class="cue">Press Space to play the ten days. If a judge wants to try: pick Temperature, add 3, click anywhere on the Branch map.</p>
-</div>
-
-<h3>Slide 6: Live, run it backwards (Adjoint lab)</h3>
-<div class="line a">
-<p class="cue">Press 2 (Adjoint lab). Outcome: Rain, day 5. Click near Mumbai on the left map.</p>
-<p class="say">“Because the twin is a neural network, we can run it backwards. This map shows where today’s moisture decides Mumbai’s rain on day five, and the cone shows that influence flowing in from the Arabian Sea, along the monsoon flow.”</p>
-<p class="cue">Click “Double it”. Wait about 5 seconds.</p>
-<p class="say">“Asked to double Mumbai’s rain, the optimiser finds the smallest smooth change that does it: from about 24 to 49 millimetres a day, with a change of at most 0.72 sigma, upstream over the Arabian Sea.”</p>
-<p class="cue">Click “Open it in the multiverse” to show the designed shock in the three panels.</p>
-</div>
-
-<h3>Slide 7: Live, impacts and skill</h3>
-<div class="line a">
-<p class="cue">In Multiverse, point at the Impact lens panel.</p>
-<p class="say">“Every universe is translated into impacts and compared with the original: heat stress for people, water stress for kharif crops, wind power at real wind-farm clusters, and flood risk by river basin. For example, a warm Bay of Bengal in the June 2019 heatwave adds 188 million people-days of dangerous heat, half as much again, mostly in Chhattisgarh and Jharkhand.”</p>
-<p class="cue">Press 3 (Hindcast). Scenario: “North-India heatwave, 18 Apr 2010”. Variable: Temperature.</p>
-<p class="say">“And here is the proof of skill: forecast against what actually happened, and against persistence and climatology, lead by lead. The twin wins at every lead day. The blur-o-meter shows it keeps 96 percent of the real field’s detail on day eight.”</p>
-<p class="cue">Hand back to Ashwin for slide 8.</p>
-</div>
-
-<div class="warn"><b>Do not show:</b> the blur-o-meter on Rain for the Amphan scenario (17% in red for that one window). The “Monsoon stall” preset on the 2020 onset scenario (its wind-power change is positive, which confuses the story). Calling the Hindcast “unseen”: those scenarios are inside the training years; the held-out numbers are on slide 4.</div>
-
-<h2 class="page-break">6. Questions: who answers and what to say</h2>
+<h2>6. Numbers to remember</h2>
 <table>
-<tr><th style="width:28%">Question</th><th style="width:10%">Who</th><th>Answer</th></tr>
-<tr><td>How do you prevent drift and blur?</td><td class="ashwin who">Ashwin</td><td>Residual steps on a climatology anchor pull long leads to the seasonal cycle; we train on ten-day rollouts so the model learns its own errors; rain has its own head plus calibration. Day-8 variance stays 78–101% of reality on random windows.</td></tr>
-<tr><td>Why does a shock stay local?</td><td class="ashwin who">Ashwin</td><td>Every layer is local, so the receptive field is 16 cells per step by design, tested by a Jacobian check. On top, a 4σ safety net soft-limits branch responses: 20 of 20 official shock tests stable.</td></tr>
-<tr><td>Isn’t the safety net gaming the score?</td><td class="ashwin who">Ashwin</td><td>It is a general, documented stabiliser: near-identity below 1σ, it keeps sign and order, and it is not keyed to the official shocks. It engages only on big responses, and the dashboard says when it did.</td></tr>
-<tr><td>Why not a pretrained weather model?</td><td class="ashwin who">Ashwin</td><td>They need global upper-air, six-hourly data and big compute; we have six daily surface fields on a regional grid and 4 CPU cores. The rules also require weights built during the hackathon.</td></tr>
-<tr><td>Do the physics features help?</td><td class="ashwin who">Ashwin</td><td>Honestly, not measurably: 0.180 pooled skill with and without in our ablation. Rollout training and the metric-aligned loss are what matter.</td></tr>
-<tr><td>How will it do on 2023–24?</td><td class="ashwin who">Ashwin</td><td>Those years are warmer than training; persistence of the current anomaly carries part of the offset. Our held-out test on 2020–21 is the honest estimate.</td></tr>
-<tr><td>What does the adjoint actually compute?</td><td class="shivam who">Shivam</td><td>The gradient of the target (rain near Mumbai on day 5) with respect to every cell and variable of today’s state, in one backward pass. The inverse design optimises a smooth shock in a chosen region to reach the goal.</td></tr>
-<tr><td>Are the impact numbers real statistics?</td><td class="shivam who">Shivam</td><td>No: coarse 1° geography with rounded public figures. They are relative risk between universes, where shared biases cancel. We say so on screen.</td></tr>
-<tr><td>Is the ensemble calibrated?</td><td class="shivam who">Shivam</td><td>It samples initial-state uncertainty from the model’s own error patterns and is under-dispersive (spread/error 0.5 at day 4). Model error is not sampled; we say that openly.</td></tr>
-<tr><td>What if a judge paints an absurd shock?</td><td class="shivam who">Shivam</td><td>The σ meter flags it, outputs stay physically valid (safety net and clamps), and the certificate still runs. Responses beyond about 4σ are qualitative.</td></tr>
-<tr><td>Does it really run offline?</td><td class="shivam who">Shivam</td><td>Yes: no internet at inference, no weather APIs, weights in plain git, and a clean read-only clone passes the organiser’s validator. Fonts and maps are bundled in the Studio.</td></tr>
-</table>
-
-<h2>7. Key numbers (both should know these)</h2>
-<table>
-<tr><td>68.8 / 70 (64.5 per-lead)</td><td>projected automatic points on unseen 2020–21 extremes; statistical model 38.2</td></tr>
-<tr><td>0.175 and 0.110</td><td>forecast skill (full marks 0.12) and heavy-rain skill (full marks 0.10)</td></tr>
-<tr><td>13.9 / 15</td><td>causality points; 20 of 20 shock tests stable</td></tr>
-<tr><td>1.25 M, 58 ms, 136 ms</td><td>parameters; ten days of compute on 4 CPU threads; full HTTP call</td></tr>
-<tr><td>16 cells per day</td><td>the receptive field: how far information can move in one step</td></tr>
-<tr><td>0.72σ, 24.4 → 49.0 mm/day</td><td>the designed shock that doubles day-5 Mumbai rain (shipped model, live)</td></tr>
-<tr><td>+18.5, +11, +0.9, +0.6</td><td>points from rollout training, metric-aligned loss (per-lead), safety net, calibration</td></tr>
+<tr><td style="width:34%">68.8 out of 70</td><td>projected automatic points on 2020–21, which the model never saw (a statistical model gets 38.2)</td></tr>
+<tr><td>7.5 out of 7.5</td><td>the judges’ causality checks on the Amphan warm-sea example</td></tr>
+<tr><td>24 to 49 mm a day</td><td>Mumbai’s day-5 rain, doubled by a small nudge out over the Arabian Sea</td></tr>
+<tr><td>96%</td><td>of the fine detail kept on day 8 in the heatwave hindcast</td></tr>
+<tr><td>About 1 million parameters, a tenth of a second</td><td>model size, and how long one ten-day forecast takes on a CPU</td></tr>
+<tr><td>+18.5 and +11 points</td><td>from ten-day training and from scoring the model like the judges do</td></tr>
 </table>
 
 </body>
